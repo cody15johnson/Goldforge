@@ -1,11 +1,11 @@
 # Goldforge Work Log
 
-Append a dated entry for each meaningful audit, implementation session, benchmark, decision, or handoff. Keep entries factual and concise. Link the relevant GitHub issue, PR, branch, and commit where available.
+Append a dated entry for each meaningful audit, implementation session, benchmark, decision, or handoff. Keep entries factual and concise. Link relevant task IDs, PRs, branches, and commits.
 
-## 2026-12-23 — M0.5 source audit and collaboration protocol
+## 2026-12-23 — M0.5 source audit and agent collaboration setup
 
 **Agent:** ChatGPT  
-**Branch reviewed:** `develop`  
+**Branch reviewed/updated:** `develop`  
 **Code changes:** None  
 **Runtime validation:** Not performed
 
@@ -19,10 +19,14 @@ Append a dated entry for each meaningful audit, implementation session, benchmar
 - Forge Web is a useful browser-service reference, but Goldforge needs its own analytics-oriented interface and local security boundary.
 
 ### Implemented
-- Established this chronological work log.
-- Added `AGENTS.md` with repository collaboration, branch, safety, and validation rules.
-- Added `docs/AGENT-HANDOFF.md` as the current cross-agent checkpoint.
-- Expanded M0.5 into discrete proof-of-concept workstreams through GitHub issues.
+- Added `AGENTS.md` with shared coding-agent instructions and safeguards.
+- Added `docs/AGENT-HANDOFF.md` as the cross-agent checkpoint.
+- Added `docs/WORK-LOG.md` as the chronological record.
+- Added `docs/MILESTONE-0.5-STATUS.md`.
+- Added the M0.5 backlog index and eight Markdown task records under `docs/issues/`.
+
+### Tracking limitation
+Attempted to create native GitHub Issues, but GitHub returned HTTP 410: Issues are disabled for this repository. No native issues were created. Markdown task records are canonical until Issues are enabled.
 
 ### Not performed
 - No Maven build or tests.
@@ -32,4 +36,4 @@ Append a dated entry for each meaningful audit, implementation session, benchmar
 - No application code changes.
 
 ### Next
-Run the clean headless baseline and record actual runtime and resource measurements before deciding on hosted compute.
+Run M0.5.1 on the local development machine. Record exact environment, commands, fixtures, seeds, outputs and limitations before moving to the performance benchmark.
