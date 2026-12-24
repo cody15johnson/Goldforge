@@ -77,6 +77,80 @@ public class HeadlessSimulationExitCodeTest {
         }
     }
 
+    @Test(timeOut = 120000)
+    public void malformedOptionValuesReturnInvalidInputExitCode() throws Exception {
+        assertInvalidInput("Missing value for -n",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-n");
+        assertInvalidInput("Invalid integer for -n: abc",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-n", "abc");
+        assertInvalidInput("Missing value for -m",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-m");
+        assertInvalidInput("Invalid integer for -m: abc",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-m", "abc");
+        assertInvalidInput("Missing value for -c",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-c");
+        assertInvalidInput("Invalid integer for -c: abc",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-c", "abc");
+        assertInvalidInput("Missing value for -s",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-s");
+        assertInvalidInput("Invalid seed for -s: abc",
+                "sim", "-f", "Commander", "-d", "Missing.dck", "Missing2.dck", "-s", "abc");
+        assertInvalidInput("Missing value for -f",
+                "sim", "-d", "Missing.dck", "Missing2.dck", "-f");
+        assertInvalidInput("Invalid game type for -f: NotAGameType",
+                "sim", "-f", "NotAGameType", "-d", "Missing.dck", "Missing2.dck");
+    }
+
+    @Test(timeOut = 240000)
+    public void validTwoPlayerCommanderSimulationStillSucceeds() throws Exception {
+        final File decks = findCommanderPreconDirectory();
+        final File fakeHome = Files.createTempDirectory("sim-exit-valid").toFile();
+        try {
+            final ProbeResult result = runMain(fakeHome, "sim", "-f", "Commander",
+                    "-d", "Abzan Armor [TDC] [2025].dck", "Adaptive Enchantment [C18] [2018].dck",
+                    "-D", decks.getAbsolutePath(), "-n", "1", "-s", "1001", "-q", "-c", "120");
+            assertEquals("valid simulation probe failed, output was:\n" + result.output,
+                    0, result.exitCode);
+            assertTrue("valid simulation did not report a game result:\n" + result.output,
+                    result.output.contains("Game Result:"));
+            assertFalse("valid simulation was reported as a failure:\n" + result.output,
+                    result.output.contains("Simulation failed"));
+            assertFalse("valid simulation was reported as a timeout draw:\n" + result.output,
+                    result.output.contains("Timeout Draw"));
+        } finally {
+            deleteRecursively(fakeHome);
+        }
+    }
+
+    private static void assertInvalidInput(final String expectedMessage, final String... args) throws Exception {
+        final File fakeHome = Files.createTempDirectory("sim-exit-invalid-args").toFile();
+        try {
+            final ProbeResult result = runMain(fakeHome, args);
+            assertEquals("malformed argument probe failed, output was:\n" + result.output,
+                    SimulateMatch.EXIT_INVALID_INPUT, result.exitCode);
+            assertTrue("controlled diagnostic was lost:\n" + result.output,
+                    result.output.contains("Invalid arguments: " + expectedMessage));
+            assertFalse("malformed input must not produce a game result:\n" + result.output,
+                    result.output.contains("Game Result:"));
+            assertFalse("malformed input must not leak a parser stack trace:\n" + result.output,
+                    result.output.contains("NumberFormatException")
+                            || result.output.contains("IndexOutOfBoundsException"));
+        } finally {
+            deleteRecursively(fakeHome);
+        }
+    }
+
+    private static File findCommanderPreconDirectory() throws IOException {
+        final File fromModule = new File("../forge-gui/res/quest/commanderprecons").getCanonicalFile();
+        if (fromModule.isDirectory()) {
+            return fromModule;
+        }
+        final File fromRoot = new File("forge-gui/res/quest/commanderprecons").getCanonicalFile();
+        assertTrue("Commander precon fixtures were not found from " + fromModule + " or " + fromRoot,
+                fromRoot.isDirectory());
+        return fromRoot;
+    }
+
     private static ProbeResult runMain(final File fakeHome, final String... args) throws Exception {
         final List<String> command = new ArrayList<>();
         command.add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java");

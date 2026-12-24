@@ -60,34 +60,31 @@ public class SimulateMatch {
     private static Boolean flatMonteCarloMax = null;
 
     public static int simulate(String[] args) {
-        FModel.initialize(null, null);
-
-        System.out.println("Simulation mode");
         if (args.length < 4) {
             argumentHelp();
             return EXIT_INVALID_INPUT;
         }
 
-        final Map<String, List<String>> params = new HashMap<>();
-        List<String> options = null;
+        final Map<String, List<String>> params;
+        try {
+            params = parseAndValidateArguments(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid arguments: " + e.getMessage());
+            argumentHelp();
+            return EXIT_INVALID_INPUT;
+        }
 
-        for (int i = 1; i < args.length; i++) {
-            // "sim" is in the 0th slot
-            final String a = args[i];
+        FModel.initialize(null, null);
+        System.out.println("Simulation mode");
 
-            if (a.charAt(0) == '-') {
-                if (a.length() < 2) {
-                    System.err.println("Error at argument " + a);
-                    argumentHelp();
-                    return EXIT_INVALID_INPUT;
-                }
-
-                options = new ArrayList<>();
-                params.put(a.substring(1), options);
-            } else if (options != null) {
-                options.add(a);
-            } else {
-                System.err.println("Illegal parameter usage");
+        // GameType is an enum initialized through Localizer, so its values can only be resolved
+        // after FModel has loaded the localization resources.
+        if (params.containsKey("f")) {
+            try {
+                validateGameType(params);
+            } catch (IllegalArgumentException e) {
+                System.err.println("Invalid arguments: " + e.getMessage());
+                argumentHelp();
                 return EXIT_INVALID_INPUT;
             }
         }
@@ -247,6 +244,97 @@ public class SimulateMatch {
         }
         System.out.flush();
         return exitCode;
+    }
+
+    static Map<String, List<String>> parseAndValidateArguments(String[] args) {
+        if (args.length < 4) {
+            throw new IllegalArgumentException("Not enough arguments");
+        }
+
+        final Map<String, List<String>> params = new HashMap<>();
+        List<String> options = null;
+
+        for (int i = 1; i < args.length; i++) {
+            // "sim" is in the 0th slot
+            final String a = args[i];
+            if (a.isEmpty()) {
+                throw new IllegalArgumentException("Empty argument at position " + i);
+            }
+
+            if (a.charAt(0) == '-') {
+                if (a.length() < 2) {
+                    throw new IllegalArgumentException("Error at argument " + a);
+                }
+
+                options = new ArrayList<>();
+                params.put(a.substring(1), options);
+            } else if (options != null) {
+                options.add(a);
+            } else {
+                throw new IllegalArgumentException("Illegal parameter usage: " + a);
+            }
+        }
+
+        requireValues(params, "D", "n", "m", "c", "s", "f", "t", "p", "d", "a");
+        requirePositiveInt(params, "n");
+        requirePositiveInt(params, "m");
+        requirePositiveInt(params, "c");
+        requirePositiveInt(params, "p");
+        parseSeed(params);
+
+        if (!params.containsKey("t") && !params.containsKey("d")) {
+            throw new IllegalArgumentException("No decks supplied; use -d <deck> ...");
+        }
+        return params;
+    }
+
+    private static void requireValues(final Map<String, List<String>> params, final String... options) {
+        for (final String option : options) {
+            final List<String> values = params.get(option);
+            if (values != null && values.isEmpty()) {
+                throw new IllegalArgumentException("Missing value for -" + option);
+            }
+        }
+    }
+
+    private static void requirePositiveInt(final Map<String, List<String>> params, final String option) {
+        if (!params.containsKey(option)) {
+            return;
+        }
+        final String value = params.get(option).get(0);
+        final int parsed;
+        try {
+            parsed = Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid integer for -" + option + ": " + value);
+        }
+        if (parsed <= 0) {
+            throw new IllegalArgumentException("Value for -" + option + " must be a positive integer: " + value);
+        }
+    }
+
+    private static long parseSeed(final Map<String, List<String>> params) {
+        if (!params.containsKey("s")) {
+            return 0L;
+        }
+        final String value = params.get("s").get(0);
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid seed for -s: " + value);
+        }
+    }
+
+    private static void validateGameType(final Map<String, List<String>> params) {
+        if (!params.containsKey("f")) {
+            return;
+        }
+        final String value = params.get("f").get(0);
+        try {
+            GameType.valueOf(WordUtil.capitalize(value));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid game type for -f: " + value);
+        }
     }
 
     static int exitCodeFor(final SimulationStatus status) {
@@ -416,6 +504,7 @@ public class SimulateMatch {
 
         if (numPlayers == 0) {
             System.out.println("No decks/Players found. Please try again.");
+            return EXIT_INVALID_INPUT;
         }
 
         if ("bracket".equalsIgnoreCase(tournament)) {
