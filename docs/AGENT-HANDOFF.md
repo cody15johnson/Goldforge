@@ -7,7 +7,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Project: Goldforge, based on the Card-Forge/Forge repository.
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
-- Current mode: source audit complete; runtime proof pending.
+- Current mode: runtime proof in progress; M0.5.1 baseline/correctness PRs and M0.5.2 benchmark PR open/unmerged; Stage A CLI validation PR pending; M0.5.3 isolated-worker proof next.
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
@@ -25,9 +25,49 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 
 ## Shared task tracking
 
-GitHub Issues are disabled in this repository (create-issue API returned HTTP 410). Until the owner enables them, the canonical tickets are Markdown files linked from `docs/MILESTONE-0.5-BACKLOG.md`. Git commits and pull requests on `develop` are the shared communication channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from GitHub.
+GitHub Issues are enabled. Use the corresponding native GitHub Issue for task-specific discussion; Markdown task records under `docs/issues/` remain the canonical in-repository specifications and collaboration records. Git commits and pull requests on `develop` are the shared communication channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from GitHub.
 
 ## Latest verified checkpoint
+
+**Date:** 2026-12-24  
+**Agent:** OpenCode local coding agent  
+**Task:** M0.5.1 Stage A (CLI input-validation follow-up to PR #6)  
+**Branch:** `fix/m05-cli-input-validation`, from `origin/develop` `fa3a4c4c220`  
+**Commits:** `f9993218496` (re-applied PR #6 implementation `456cdf4de2d`), `904cab0c6c5` (validation/tests), plus docs commit  
+**Working tree:** clean after docs commit; branch not yet pushed/PR opened at time of writing this note (PR link added in follow-up docs commit)
+
+### Findings
+- `origin/develop` does not include PR #6 (`27ade497256`, open/unmerged), so the Stage A branch re-applies its exit-code/result-classification implementation commit to satisfy the 0/1/2 exit contract.
+- Original CLI parser indexed missing option values and let numeric/enum parse exceptions escape (reproduced with rebuilt JAR: exit 1 stack traces for missing `-n` and `-n abc`).
+- `GameType` initializes through `Localizer`, so `-f` validation runs after `FModel.initialize`; all other option checks run before card-DB startup.
+
+### Implemented
+- `SimulateMatch.parseAndValidateArguments` validates option presence/values before indexing/parsing, returning controlled stderr diagnostics + exit 2.
+- Added `SimulateMatchCliValidationTest` (19 invalid cases + valid options) and extended `HeadlessSimulationExitCodeTest` (forked-JVM malformed option matrix + valid 2p Commander seed 1001 process probe).
+
+### Tests actually run
+- `mvn -B -pl forge-gui-desktop -am test -Dtest=SimulateMatchCliValidationTest,SimulateMatchResultTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` → 28 passed; Checkstyle 0 violations.
+- `mvn -B -pl forge-gui-desktop -am test -Dtest=HeadlessSimulationExitCodeTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` → 4 passed (142.4 s).
+- `mvn -B -pl forge-gui-desktop -am package -DskipTests` → BUILD SUCCESS; rebuilt JAR SHA-256 `8e68a2345afca1623173aa0f0a4d76dab87ce2b3340060b8e8df2287af8860d2`.
+- Rebuilt-JAR probes: malformed option cases exit 2 (<1 s each; invalid `-f` 30.0 s); missing deck exit 2 (28.1 s); valid 2p seed 1001 exit 0 (34.268 s, 4680 ms game); timeout draw `-c 1` exit 0 (29.425 s, `Timeout Draw`, 0–0, no winner).
+- Not run: full Maven suite, tournament process probes, `forge-game` tests this session.
+
+### Remaining
+- Commit/push docs, open Stage A PR to `develop`, post Issue #5 comment (do not merge).
+- Start M0.5.3 proof on a separate branch from latest `origin/develop`; keep PR #6/#7 untouched.
+
+### Blockers and risks
+- Stage A branch overlaps PR #6 because PR #6 is unmerged and Stage A had to branch from `develop`; owner must choose rebase/merge order.
+- Invalid `-f` and deck-loading errors still pay Forge startup (~30 s) before exit 2.
+- Bare `-mc` remains `on`; values beginning with `-` are parsed as option tokens.
+
+### Safeguards / deliberately not changed
+No build/dependency/deck/resource/AI/game-rule changes; no broad parser redesign; no merges or force-push.
+
+### Next action
+Open PR `fix/m05-cli-input-validation` → `develop`, link it in docs/Issue #5, then execute M0.5.3 isolated-worker proof separately.
+
+## Superseded source-audit checkpoint (2026-12-23)
 
 - Source-level audit reviewed Goldforge `develop`.
 - Forge has a headless simulation entry point at `forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java`.
@@ -51,7 +91,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 7. M0.5.7 — Goldforge AI controller seam.
 8. M0.5.8 — Local browser service and packaging evaluation.
 
-## Latest session handoff
+## Superseded session handoff (2026-12-23)
 
 **Date:** 2026-12-23  
 **Agent:** ChatGPT source-audit and task-definition session  
