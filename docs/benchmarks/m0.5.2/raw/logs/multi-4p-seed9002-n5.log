@@ -1,0 +1,243 @@
+Error handling registered!
+01:06:53 [INFO ] GuiBase: ##########################################
+01:06:53 [INFO ] GuiBase: APP: Forge v.2.0.17-SNAPSHOT-12.24
+01:06:53 [INFO ] GuiBase: GUI: Desktop
+01:06:53 [INFO ] GuiBase: Java: 17.0.21.1 (BellSoft)
+01:06:53 [INFO ] GuiBase: OS: Windows 11 10.0 amd64
+01:06:53 [INFO ] GuiBase: RAM: 4096 MB max, 20 CPUs
+01:06:53 [INFO ] GuiBase: ##########################################
+Language 'en-US' loaded successfully.
+(ThreadUtil first call): Running with priority 5
+Read cards: 34491 files in 1 ms (25 parts) using thread pool
+Upcoming set Marvel: Darkhold Destiny (MDD) dated in the future. All `upcoming` cards will be added to this set with unknown rarity.
+The card A-Alrund's Epiphany was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Baba Lysaga, Night Witch was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Divide by Zero was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Esika's Chariot was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Faceless Haven was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Fires of Invention was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Goldspan Dragon was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Hullbreaker Horror was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Kumano Faces Kakkazan was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Luminarch Aspirant was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Monster Manual was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Omnath, Locus of Creation was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-The Meathook Massacre was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Unholy Heat was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Blinding Radiance was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Goblin Bruiser was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Ogre Painbringer was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Shark Pup was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Titanic Pelagosaur was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Treetop Recluse was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+Upcoming set Marvel: Darkhold Destiny (MDD) dated in the future. All `upcoming` cards will be added to this set with unknown rarity.
+Read cards: 865 files in 0 ms (8 parts) using thread pool
+Simulation mode
+Ai(1)-Abzan Armor [TDC] [2025] vs Ai(2)-Adaptive Enchantment [C18] [2018] vs Ai(3)-Ahoy Mateys [LCC] [2023] vs Ai(4)-Animated Army [BLC] [2024] - five games of Commander seed 9002
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Game Outcome: Match Duration 0m : 36s
+Game Outcome: Turn 21
+Game Outcome: Ai(1)-Abzan Armor [TDC] [2025] has won because all opponents have lost
+Game Outcome: Ai(2)-Adaptive Enchantment [C18] [2018] has lost because life total reached 0
+Game Outcome: Ai(3)-Ahoy Mateys [LCC] [2023] has lost because life total reached 0
+Game Outcome: Ai(4)-Animated Army [BLC] [2024] has lost because life total reached 0
+Match Result: Ai(1)-Abzan Armor [TDC] [2025]: 1 Ai(2)-Adaptive Enchantment [C18] [2018]: 0 Ai(3)-Ahoy Mateys [LCC] [2023]: 0 Ai(4)-Animated Army [BLC] [2024]: 0 
+
+Game Result: Game 1 ended in 38280 ms. Ai(1)-Abzan Armor [TDC] [2025] has won!
+
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+Correcting zone for Herald's Horn (245)
+Correcting zone for Swiftfoot Boots (76)
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Correcting zone for Swiftfoot Boots (76)
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Game Outcome: Match Duration 1m : 30s
+Game Outcome: Turn 21
+Game Outcome: Ai(1)-Abzan Armor [TDC] [2025] has lost because life total reached 0
+Game Outcome: Ai(2)-Adaptive Enchantment [C18] [2018] has lost because life total reached 0
+Game Outcome: Ai(3)-Ahoy Mateys [LCC] [2023] has lost because life total reached 0
+Game Outcome: Ai(4)-Animated Army [BLC] [2024] has won because all opponents have lost
+Match Result: Ai(1)-Abzan Armor [TDC] [2025]: 1 Ai(2)-Adaptive Enchantment [C18] [2018]: 0 Ai(3)-Ahoy Mateys [LCC] [2023]: 0 Ai(4)-Animated Army [BLC] [2024]: 1 
+
+Game Result: Game 2 ended in 90385 ms. Ai(4)-Animated Army [BLC] [2024] has won!
+
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Grothama, All-Devouring (348)
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Correcting zone for Felothar the Steadfast (100)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Grothama, All-Devouring (348)
+Correcting zone for Felothar the Steadfast (100)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Felothar the Steadfast (100)
+Correcting zone for Pirate Token (428)
+Correcting zone for Behind the Scenes (9)
+Correcting zone for Dragonlord Dromoka (21)
+Correcting zone for Felothar the Steadfast (100)
+Correcting zone for Pirate Token (428)
+Correcting zone for Dragonlord Dromoka (21)
+Game Outcome: Match Duration 0m : 26s
+Game Outcome: Turn 21
+Game Outcome: Ai(1)-Abzan Armor [TDC] [2025] has lost because life total reached 0
+Game Outcome: Ai(2)-Adaptive Enchantment [C18] [2018] has lost because life total reached 0
+Game Outcome: Ai(3)-Ahoy Mateys [LCC] [2023] has won because all opponents have lost
+Game Outcome: Ai(4)-Animated Army [BLC] [2024] has lost because life total reached 0
+Match Result: Ai(1)-Abzan Armor [TDC] [2025]: 1 Ai(2)-Adaptive Enchantment [C18] [2018]: 0 Ai(3)-Ahoy Mateys [LCC] [2023]: 1 Ai(4)-Animated Army [BLC] [2024]: 1 
+
+Game Result: Game 3 ended in 26874 ms. Ai(3)-Ahoy Mateys [LCC] [2023] has won!
+
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+Correcting zone for Rampaging Baloths (377)
+Game Outcome: Match Duration 0m : 52s
+Game Outcome: Turn 22
+Game Outcome: Ai(1)-Abzan Armor [TDC] [2025] has lost because life total reached 0
+Game Outcome: Ai(2)-Adaptive Enchantment [C18] [2018] has won because all opponents have lost
+Game Outcome: Ai(3)-Ahoy Mateys [LCC] [2023] has lost because life total reached 0
+Game Outcome: Ai(4)-Animated Army [BLC] [2024] has lost because life total reached 0
+Match Result: Ai(1)-Abzan Armor [TDC] [2025]: 1 Ai(2)-Adaptive Enchantment [C18] [2018]: 1 Ai(3)-Ahoy Mateys [LCC] [2023]: 1 Ai(4)-Animated Army [BLC] [2024]: 1 
+
+Game Result: Game 4 ended in 53147 ms. Ai(2)-Adaptive Enchantment [C18] [2018] has won!
+
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Admiral Brass, Unsinkable for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Felothar the Steadfast for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+Correcting zone for Whitewater Naiads (196)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+Correcting zone for Sol Ring (384)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+SVar 'Double' not found in ability, fallback to Card (Unnatural Growth). Ability is ()
+SVar 'Double' not defined in Card (Unnatural Growth)
+Game Outcome: Match Duration 0m : 26s
+Game Outcome: Turn 25
+Game Outcome: Ai(1)-Abzan Armor [TDC] [2025] has lost because life total reached 0
+Game Outcome: Ai(2)-Adaptive Enchantment [C18] [2018] has lost because life total reached 0
+Game Outcome: Ai(3)-Ahoy Mateys [LCC] [2023] has lost because life total reached 0
+Game Outcome: Ai(4)-Animated Army [BLC] [2024] has won because all opponents have lost
+Match Result: Ai(1)-Abzan Armor [TDC] [2025]: 1 Ai(2)-Adaptive Enchantment [C18] [2018]: 1 Ai(3)-Ahoy Mateys [LCC] [2023]: 1 Ai(4)-Animated Army [BLC] [2024]: 2 
+
+Game Result: Game 5 ended in 27157 ms. Ai(4)-Animated Army [BLC] [2024] has won!
+
