@@ -31,7 +31,7 @@ Convert the source-level M0 audit into runtime evidence before committing to bro
 
 **Exit criteria:** Reproducible runtime baseline, measured local throughput/resource use, demonstrated worker and adapter feasibility, documented resource dependencies, telemetry proof, AI controller seam proof, and a deployment recommendation grounded in measurements.
 
-Task definitions: `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. GitHub Issues are currently disabled, so these Markdown task records are canonical until Issues are enabled.
+Task definitions: `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. GitHub Issues are enabled; use the linked native issues as the active task trackers and retain the Markdown records as repository documentation.
 
 ## M1 — Deck ingestion and static analysis
 
@@ -82,6 +82,36 @@ Task definitions: `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. GitHub Iss
 - Evaluate and deliver browser deployment.
 - Improve onboarding, experiment management, and reporting UX.
 - Add formats beyond Commander using format-specific validation and test suites.
+
+## Future product epics — Deck Management and Collection
+
+These are approved long-term product directions, not active implementation work. They must not interrupt M0.5 or be treated as authorization for the local coding agent to begin implementation. Refine and prioritize them after the architecture proof-of-concept and prerequisite foundations are established.
+
+### Deck Management & Editor — [Epic #1](https://github.com/cody15johnson/Goldforge/issues/1)
+
+- Provide a dedicated workspace to create, edit, validate, organize, import, and export decks.
+- Show live composition analysis such as mana curve, color distribution, land/mana sources, card types, and role coverage.
+- Preserve deck identities, immutable versions, and branching variants.
+- Let users submit any saved deck version for analysis and simulation, whether or not they accept Goldforge recommendations.
+- Compare manually edited, recommendation-derived, and baseline variants under comparable experiment settings.
+- Ensure every simulation references the exact immutable deck snapshot and experiment configuration that produced it.
+
+### Player Collection Management — [Epic #2](https://github.com/cody15johnson/Goldforge/issues/2)
+
+- Track owned cards and quantities, with import/export and collection browsing.
+- Distinguish canonical gameplay card identity from printing-level details.
+- Model **owned**, **allocated/reserved**, and **available** quantities separately to avoid double-allocating copies across decks.
+- Make collection constraints optional and explicit in deck building, recommendations, and optimization.
+- Support owned-cards-only and owned-cards-first recommendation modes, alongside unrestricted theoretical recommendations.
+- Snapshot/version collection state when it affects a recommendation or experiment so results remain reproducible.
+
+### Shared design principles
+
+- Deck editing and collection management are separate capabilities with an intentional integration point.
+- Collection restrictions are composable optimization constraints, not hard-coded assumptions in the recommendation engine.
+- Keep user data local by default and avoid mandatory paid services.
+- The editor must be able to submit user-authored changes directly to simulation; recommendations are optional.
+- Neither epic is part of M0.5. Revisit implementation sequencing after the engine, deck ingestion, card identity, and experiment/versioning foundations are proven.
 
 ## Cross-cutting requirements
 
