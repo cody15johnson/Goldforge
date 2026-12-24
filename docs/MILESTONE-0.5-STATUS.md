@@ -1,6 +1,6 @@
 # Milestone 0.5 — Architecture Proof of Concept
 
-**Status:** Source audit complete; runtime proof pending.  
+**Status:** M0.5.1 clean headless baseline executed; timeout/draw classification and failure-exit defects diagnosed; M0.5.2+ pending.  
 **Integration branch:** `develop`.
 
 ## Objective
@@ -25,6 +25,18 @@ The source-level audit identified the following:
 | Browser service | Forge Web Java server and browser client | Goldforge local API/UI boundary and localhost security |
 
 These are source observations, not runtime validation results.
+
+## M0.5.1 executed baseline (2026-12-23)
+
+- Environment: Windows 11 Home 10.0.26300 amd64; AMD Ryzen AI 9 365 w/ Radeon 880M (10 cores / 20 logical); ~31.12 GiB RAM; BellSoft LibericaJDK 17.0.21.1+5-LTS; Apache Maven 3.9.16; Git 2.55.0.windows.5.
+- Clean build from `develop` commit `10e1e55d35dcc634e47037b5f12334977cda3a59`: `mvn -U -B clean package -pl forge-gui-desktop -am -DskipTests` -> `BUILD SUCCESS` (225,910 ms; 3 non-fatal warnings). Full `-P windows-linux install` distribution build was not run.
+- Fixtures: four 100-card precons under `forge-gui/res/quest/commanderprecons/` (`Abzan Armor`, `Adaptive Enchantment`, `Ahoy Mateys`, `Animated Army`); paths and SHA-256 hashes in `docs/issues/M0.5.1-headless-baseline.md`.
+- Two-player Commander seed 1001: startup/card load 28.634 s, game 5,958 ms, wall 34.809 s, exit 0; repeat 27.626 s / 5,635 ms / 33.425 s; identical winner (Ai(1) Abzan Armor, turn 8) and loss reason.
+- Four-player Commander pod seed 2001: startup 27.810 s, game 41,889 ms, wall 69.902 s, exit 0; repeat 27.536 s / 45,014 ms / 72.747 s; identical winner (Ai(3) Ahoy Mateys, turn 23) and loss reasons.
+- Existing `forge.HeadlessStartupTest`: 5 tests run, 0 failures/errors/skipped.
+- **Open defect:** timeout probes (`-c 1`, `-c 5`) print `Stopping slow match as draw` but report both players as winners and the first player as Match Result winner (1–0), exit 0. Source: `Game.setGameOver(Draw)` marks null-outcome players as `PlayerOutcome.win()`, and `GameOutcome.isDraw()` ignores `winCondition == Draw`.
+- **Open defect:** missing deck prints `Could not load deck ... match cannot start` and exits 0 with no Game Result; crash/exception path is source-inspected only.
+- Acceptance item “Timeout, draw, crash and incomplete game are distinct” remains unchecked pending a scoped follow-up fix or wrapper-level classification. No application code was changed in M0.5.1.
 
 ## Workstreams and exit criteria
 
