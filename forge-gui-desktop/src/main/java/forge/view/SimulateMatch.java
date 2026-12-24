@@ -17,6 +17,7 @@ import forge.game.Game;
 import forge.game.GameEndReason;
 import forge.game.GameLogEntry;
 import forge.game.GameLogEntryType;
+import forge.game.GameOutcome;
 import forge.game.GameRules;
 import forge.game.GameType;
 import forge.game.Match;
@@ -37,40 +38,54 @@ import forge.util.WordUtil;
 import forge.util.storage.IStorage;
 
 public class SimulateMatch {
+    /** Exit status for a simulation that completed, including wins, draws and timeout draws. */
+    public static final int EXIT_SUCCESS = 0;
+    /** Exit status when a game fails unrecoverably during execution. */
+    public static final int EXIT_EXECUTION_FAILURE = 1;
+    /** Exit status for invalid arguments or a deck that cannot be loaded. */
+    public static final int EXIT_INVALID_INPUT = 2;
+
+    /** Classification of one simulated game run, independent of the winning player. */
+    public enum SimulationStatus {
+        WIN, DRAW, TIMEOUT_DRAW, FAILURE
+    }
+
+    @FunctionalInterface
+    interface GameRunner {
+        void run(Match match, Game game, long timeoutSeconds, Runnable onGameFinished) throws Exception;
+    }
+
     /** Set by -mc: null leaves the game default (off, as the GUI's preference is only applied by HostedMatch). */
     private static Boolean flatMonteCarlo = null;
     private static Boolean flatMonteCarloMax = null;
 
-    public static void simulate(String[] args) {
-        FModel.initialize(null, null);
-
-        System.out.println("Simulation mode");
+    public static int simulate(String[] args) {
         if (args.length < 4) {
             argumentHelp();
-            return;
+            return EXIT_INVALID_INPUT;
         }
 
-        final Map<String, List<String>> params = new HashMap<>();
-        List<String> options = null;
+        final Map<String, List<String>> params;
+        try {
+            params = parseAndValidateArguments(args);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Invalid arguments: " + e.getMessage());
+            argumentHelp();
+            return EXIT_INVALID_INPUT;
+        }
 
-        for (int i = 1; i < args.length; i++) {
-            // "sim" is in the 0th slot
-            final String a = args[i];
+        FModel.initialize(null, null);
+        System.out.println("Simulation mode");
 
-            if (a.charAt(0) == '-') {
-                if (a.length() < 2) {
-                    System.err.println("Error at argument " + a);
-                    argumentHelp();
-                    return;
-                }
-
-                options = new ArrayList<>();
-                params.put(a.substring(1), options);
-            } else if (options != null) {
-                options.add(a);
-            } else {
-                System.err.println("Illegal parameter usage");
-                return;
+        // GameType is an enum initialized through Localizer, so its values can only be resolved
+        // after FModel has loaded the localization resources.
+        if (params.containsKey("f")) {
+            try {
+                validateGameType(params);
+            } catch (IllegalArgumentException e) {
+                System.err.println("Invalid arguments: " + e.getMessage());
+                argumentHelp();
+                return EXIT_INVALID_INPUT;
             }
         }
 
@@ -109,7 +124,7 @@ public class SimulateMatch {
                 flatMonteCarlo = Boolean.FALSE;
             } else {
                 System.out.println("Unknown value for -mc (use on, max or off): " + mcValue);
-                return;
+                return EXIT_INVALID_INPUT;
             }
         }
         FlatMonteCarloStats.reset();
@@ -133,9 +148,9 @@ public class SimulateMatch {
         }
 
         if (params.containsKey("t")) {
-            simulateTournament(params, rules, outputGamelog);
+            int exitCode = simulateTournament(params, rules, outputGamelog);
             System.out.flush();
-            return;
+            return exitCode;
         }
 
         List<RegisteredPlayer> pp = new ArrayList<>();
@@ -152,7 +167,7 @@ public class SimulateMatch {
                 if (!AiProfileUtil.getProfilesDisplayList().contains(profile)) {
                     System.out.println(TextUtil.concatNoSpace("Unknown AI profile - ", profile,
                             ". Available profiles: ", String.join(", ", AiProfileUtil.getProfilesDisplayList())));
-                    return;
+                    return EXIT_INVALID_INPUT;
                 }
             }
         }
@@ -162,7 +177,7 @@ public class SimulateMatch {
                 Deck d = deckFromCommandLineParameter(deck, type, deckDir);
                 if (d == null) {
                     System.out.println(TextUtil.concatNoSpace("Could not load deck - ", deck, ", match cannot start"));
-                    return;
+                    return EXIT_INVALID_INPUT;
                 }
                 if (i > 1) {
                     sb.append(" vs ");
@@ -202,16 +217,25 @@ public class SimulateMatch {
 
         Match mc = new Match(rules, pp, "Test");
 
+        int exitCode = EXIT_SUCCESS;
         if (matchSize != 0) {
             int iGame = 0;
             while (!mc.isMatchOver()) {
                 // play games until the match ends
-                simulateSingleMatch(mc, iGame, outputGamelog);
+                SimulationStatus status = simulateSingleMatchStatus(mc, iGame, outputGamelog, SimulateMatch::runGameWithTimeout);
+                if (status == SimulationStatus.FAILURE) {
+                    exitCode = exitCodeFor(status);
+                    break;
+                }
                 iGame++;
             }
         } else {
             for (int iGame = 0; iGame < nGames; iGame++) {
-                simulateSingleMatch(mc, iGame, outputGamelog);
+                SimulationStatus status = simulateSingleMatchStatus(mc, iGame, outputGamelog, SimulateMatch::runGameWithTimeout);
+                if (status == SimulationStatus.FAILURE) {
+                    exitCode = exitCodeFor(status);
+                    break;
+                }
             }
         }
 
@@ -219,6 +243,102 @@ public class SimulateMatch {
             System.out.println(FlatMonteCarloStats.summary());
         }
         System.out.flush();
+        return exitCode;
+    }
+
+    static Map<String, List<String>> parseAndValidateArguments(String[] args) {
+        if (args.length < 4) {
+            throw new IllegalArgumentException("Not enough arguments");
+        }
+
+        final Map<String, List<String>> params = new HashMap<>();
+        List<String> options = null;
+
+        for (int i = 1; i < args.length; i++) {
+            // "sim" is in the 0th slot
+            final String a = args[i];
+            if (a.isEmpty()) {
+                throw new IllegalArgumentException("Empty argument at position " + i);
+            }
+
+            if (a.charAt(0) == '-') {
+                if (a.length() < 2) {
+                    throw new IllegalArgumentException("Error at argument " + a);
+                }
+
+                options = new ArrayList<>();
+                params.put(a.substring(1), options);
+            } else if (options != null) {
+                options.add(a);
+            } else {
+                throw new IllegalArgumentException("Illegal parameter usage: " + a);
+            }
+        }
+
+        requireValues(params, "D", "n", "m", "c", "s", "f", "t", "p", "d", "a");
+        requirePositiveInt(params, "n");
+        requirePositiveInt(params, "m");
+        requirePositiveInt(params, "c");
+        requirePositiveInt(params, "p");
+        parseSeed(params);
+
+        if (!params.containsKey("t") && !params.containsKey("d")) {
+            throw new IllegalArgumentException("No decks supplied; use -d <deck> ...");
+        }
+        return params;
+    }
+
+    private static void requireValues(final Map<String, List<String>> params, final String... options) {
+        for (final String option : options) {
+            final List<String> values = params.get(option);
+            if (values != null && values.isEmpty()) {
+                throw new IllegalArgumentException("Missing value for -" + option);
+            }
+        }
+    }
+
+    private static void requirePositiveInt(final Map<String, List<String>> params, final String option) {
+        if (!params.containsKey(option)) {
+            return;
+        }
+        final String value = params.get(option).get(0);
+        final int parsed;
+        try {
+            parsed = Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid integer for -" + option + ": " + value);
+        }
+        if (parsed <= 0) {
+            throw new IllegalArgumentException("Value for -" + option + " must be a positive integer: " + value);
+        }
+    }
+
+    private static long parseSeed(final Map<String, List<String>> params) {
+        if (!params.containsKey("s")) {
+            return 0L;
+        }
+        final String value = params.get("s").get(0);
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid seed for -s: " + value);
+        }
+    }
+
+    private static void validateGameType(final Map<String, List<String>> params) {
+        if (!params.containsKey("f")) {
+            return;
+        }
+        final String value = params.get("f").get(0);
+        try {
+            GameType.valueOf(WordUtil.capitalize(value));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid game type for -f: " + value);
+        }
+    }
+
+    static int exitCodeFor(final SimulationStatus status) {
+        return status == SimulationStatus.FAILURE ? EXIT_EXECUTION_FAILURE : EXIT_SUCCESS;
     }
 
     private static void argumentHelp() {
@@ -237,27 +357,50 @@ public class SimulateMatch {
         System.out.println("\tc - Clock flag. Set the maximum time in seconds before calling the match a draw, defaults to 120.");
         System.out.println("\tmc - Flat Monte Carlo AI refinement for this run, on, max or off (default off in simulations; max = desktop strength). Prints timing statistics at the end when on.");
         System.out.println("\tq - Quiet flag. Output just the game result, not the entire game log.");
+        System.out.println("Exit status: 0 completed (win, draw or timeout draw); 1 execution failure; 2 invalid input or deck.");
     }
 
     public static void simulateSingleMatch(final Match mc, int iGame, boolean outputGamelog) {
+        simulateSingleMatchStatus(mc, iGame, outputGamelog, SimulateMatch::runGameWithTimeout);
+    }
+
+    private static void runGameWithTimeout(final Match mc, final Game game, final long timeoutSeconds,
+                                           final Runnable onGameFinished) throws Exception {
+        // will run match in the same thread
+        TimeLimitedCodeBlock.runWithTimeout(() -> {
+            mc.startGame(game);
+            onGameFinished.run();
+        }, timeoutSeconds, TimeUnit.SECONDS);
+    }
+
+    static SimulationStatus simulateSingleMatchStatus(final Match mc, int iGame, boolean outputGamelog,
+                                                      final GameRunner runner) {
         final StopWatch sw = new StopWatch();
         sw.start();
 
-        final Game g1 = mc.createGame();
-        g1.setNoGUIUser();
-        if (flatMonteCarlo != null) {
-            g1.AI_FLAT_MONTE_CARLO = flatMonteCarlo;
-            g1.AI_FLAT_MONTE_CARLO_MAX = Boolean.TRUE.equals(flatMonteCarloMax);
-        }
-        // will run match in the same thread
+        final Game g1;
         try {
-            TimeLimitedCodeBlock.runWithTimeout(() -> {
-                mc.startGame(g1);
-                sw.stop();
-            }, mc.getRules().getSimTimeout(), TimeUnit.SECONDS);
+            g1 = mc.createGame();
+            g1.setNoGUIUser();
+            if (flatMonteCarlo != null) {
+                g1.AI_FLAT_MONTE_CARLO = flatMonteCarlo;
+                g1.AI_FLAT_MONTE_CARLO_MAX = Boolean.TRUE.equals(flatMonteCarloMax);
+            }
+        } catch (Exception | StackOverflowError e) {
+            e.printStackTrace();
+            System.out.printf("%nSimulation failed: Game %d could not be created.%n%n", 1 + iGame);
+            return SimulationStatus.FAILURE;
+        }
+
+        boolean timedOut = false;
+        boolean failed = false;
+        try {
+            runner.run(mc, g1, mc.getRules().getSimTimeout(), sw::stop);
         } catch (TimeoutException e) {
+            timedOut = true;
             System.out.println("Stopping slow match as draw");
         } catch (Exception | StackOverflowError e) {
+            failed = true;
             e.printStackTrace();
         } finally {
             if (sw.isStarted()) {
@@ -277,15 +420,47 @@ public class SimulateMatch {
             System.out.println(l);
         }
 
-        // If both players life totals to 0 in a single turn, the game should end in a draw
-        if (g1.getOutcome().isDraw()) {
-            System.out.printf("\nGame Result: Game %d ended in a Draw! Took %d ms.%n", 1 + iGame, sw.getTime());
-        } else {
-            System.out.printf("\nGame Result: Game %d ended in %d ms. %s has won!\n%n", 1 + iGame, sw.getTime(), g1.getOutcome().getWinningLobbyPlayer().getName());
+        if (failed) {
+            System.out.printf("%nSimulation failed: Game %d ended with an execution error after %d ms.%n%n",
+                    1 + iGame, sw.getTime());
+            return SimulationStatus.FAILURE;
         }
+
+        final GameOutcome outcome = g1.getOutcome();
+        if (outcome == null) {
+            System.out.printf("%nSimulation failed: Game %d ended without an outcome.%n%n", 1 + iGame);
+            return SimulationStatus.FAILURE;
+        }
+
+        // A timeout is a valid simulation run, but its game outcome must be a draw rather than a win.
+        if (timedOut) {
+            if (!outcome.isDraw()) {
+                System.out.printf("%nSimulation failed: timed-out Game %d did not produce a draw outcome.%n%n",
+                        1 + iGame);
+                return SimulationStatus.FAILURE;
+            }
+            System.out.printf("\nGame Result: Game %d ended in a Timeout Draw! Took %d ms.%n",
+                    1 + iGame, sw.getTime());
+            return SimulationStatus.TIMEOUT_DRAW;
+        }
+
+        // If both players life totals to 0 in a single turn, the game should end in a draw
+        if (outcome.isDraw()) {
+            System.out.printf("\nGame Result: Game %d ended in a Draw! Took %d ms.%n", 1 + iGame, sw.getTime());
+            return SimulationStatus.DRAW;
+        }
+
+        final LobbyPlayer winner = outcome.getWinningLobbyPlayer();
+        if (winner == null) {
+            System.out.printf("%nSimulation failed: Game %d has no winner and is not a draw.%n%n", 1 + iGame);
+            return SimulationStatus.FAILURE;
+        }
+        System.out.printf("\nGame Result: Game %d ended in %d ms. %s has won!\n%n",
+                1 + iGame, sw.getTime(), winner.getName());
+        return SimulationStatus.WIN;
     }
 
-    private static void simulateTournament(Map<String, List<String>> params, GameRules rules, boolean outputGamelog) {
+    private static int simulateTournament(Map<String, List<String>> params, GameRules rules, boolean outputGamelog) {
         String tournament = params.get("t").get(0);
         AbstractTournament tourney = null;
         int matchPlayers = params.containsKey("p") ? Integer.parseInt(params.get("p").get(0)) : 2;
@@ -298,7 +473,7 @@ public class SimulateMatch {
                 Deck d = deckFromCommandLineParameter(deck, rules.getGameType(), null);
                 if (d == null) {
                     System.out.println(TextUtil.concatNoSpace("Could not load deck - ", deck, ", match cannot start"));
-                    return;
+                    return EXIT_INVALID_INPUT;
                 }
 
                 deckGroup.addAiDeck(d);
@@ -318,7 +493,7 @@ public class SimulateMatch {
                     Deck d = DeckSerializer.fromFile(deck);
                     if (d == null) {
                         System.out.println(TextUtil.concatNoSpace("Could not load deck - ", deck.getName(), ", match cannot start"));
-                        return;
+                        return EXIT_INVALID_INPUT;
                     }
                     deckGroup.addAiDeck(d);
                     players.add(new TournamentPlayer(GamePlayerUtil.createAiPlayer(d.getName(), 0), numPlayers));
@@ -329,6 +504,7 @@ public class SimulateMatch {
 
         if (numPlayers == 0) {
             System.out.println("No decks/Players found. Please try again.");
+            return EXIT_INVALID_INPUT;
         }
 
         if ("bracket".equalsIgnoreCase(tournament)) {
@@ -340,7 +516,7 @@ public class SimulateMatch {
         }
         if (tourney == null) {
             System.out.println("Failed to initialize tournament, bailing out");
-            return;
+            return EXIT_INVALID_INPUT;
         }
 
         tourney.initializeTournament();
@@ -378,22 +554,32 @@ public class SimulateMatch {
 
                 int exceptions = 0;
                 int iGame = 0;
+                boolean matchFailed = false;
                 while (!mc.isMatchOver()) {
                     // play games until the match ends
                     try {
-                        simulateSingleMatch(mc, iGame, outputGamelog);
+                        SimulationStatus status = simulateSingleMatchStatus(mc, iGame, outputGamelog, SimulateMatch::runGameWithTimeout);
+                        if (status == SimulationStatus.FAILURE) {
+                            matchFailed = true;
+                            System.out.println("Game execution failed. Abandoning match...");
+                            break;
+                        }
                         iGame++;
                     } catch (Exception e) {
                         exceptions++;
                         System.out.println(e.toString());
                         if (exceptions > 5) {
                             System.out.println("Exceeded number of exceptions thrown. Abandoning match...");
+                            matchFailed = true;
                             break;
                         } else {
                             System.out.println("Game threw exception. Abandoning game and continuing...");
                         }
                     }
 
+                }
+                if (matchFailed) {
+                    return EXIT_EXECUTION_FAILURE;
                 }
                 LobbyPlayer winner = mc.getWinner().getPlayer();
                 for (TournamentPlayer tp : pairing.getPairedPlayers()) {
@@ -410,6 +596,7 @@ public class SimulateMatch {
             tourney.reportMatchCompletion(pairing);
         }
         tourney.outputTournamentResults();
+        return EXIT_SUCCESS;
     }
 
     public static Match simulateOffthreadGame(List<Deck> decks, GameType format, int games) {
@@ -429,9 +616,19 @@ public class SimulateMatch {
             File f = new File(baseDir + deckname);
             if (!f.exists()) {
                 System.out.println("No deck found in " + baseDir);
+                return null;
             }
 
-            return DeckSerializer.fromFile(f);
+            try {
+                Deck deck = DeckSerializer.fromFile(f);
+                if (deck == null) {
+                    System.out.println("Could not parse deck file - " + f.getPath());
+                }
+                return deck;
+            } catch (RuntimeException e) {
+                System.out.println("Could not read deck file - " + f.getPath() + ": " + e.getMessage());
+                return null;
+            }
         }
 
         IStorage<Deck> deckStore = null;

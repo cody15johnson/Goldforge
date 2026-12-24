@@ -622,7 +622,14 @@ public class Game {
         age = GameStage.GameOver;
 
         for (Player p : getPlayers()) {
-            p.onGameOver();
+            if (reason == GameEndReason.Draw) {
+                // A draw must never turn players without a recorded outcome into winners.
+                if (p.getOutcome() == null || p.getOutcome().hasWon()) {
+                    p.intentionalDraw();
+                }
+            } else {
+                p.onGameOver();
+            }
         }
 
         final GameOutcome result = new GameOutcome(reason, getRegisteredPlayers());
