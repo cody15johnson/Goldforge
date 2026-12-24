@@ -7,7 +7,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Project: Goldforge, based on the Card-Forge/Forge repository.
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
-- Current mode: source audit complete; runtime proof pending.
+- Current mode: M0.5.1 clean headless baseline executed; timeout/exit classification defects diagnosed; M0.5.2+ pending.
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
@@ -29,20 +29,18 @@ GitHub Issues are disabled in this repository (create-issue API returned HTTP 41
 
 ## Latest verified checkpoint
 
-- Source-level audit reviewed Goldforge `develop`.
-- Forge has a headless simulation entry point at `forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java`.
-- The existing runner executes its normal game loop sequentially; `simulateOffthreadGame()` currently returns `null`.
-- A Forge Flat Monte Carlo benchmark exists at `forge-gui-desktop/src/test/java/forge/ai/FlatMonteCarloBenchmark.java`, but it is not a substitute for a four-player Commander workload benchmark.
-- The runner has a default per-game timeout (120 seconds in the inspected source) and reports per-game elapsed time.
-- Forge has structured game events and an abstract `PlayerController` seam, but Goldforge-owned telemetry and controller integration remain to be proven.
-- Forge resources and initialization are substantially coupled to `forge-gui`; do not assume the module can simply be removed.
-- Forge Web is a useful local browser-service reference, not a ready-made Goldforge analytics UI.
-- No clean build, runtime simulation, local hardware benchmark, or concurrency test was executed during the source audit.
+- M0.5.1 clean build and headless baseline executed on 2026-12-23; full evidence is in `docs/issues/M0.5.1-headless-baseline.md`, `docs/MILESTONE-0.5-STATUS.md`, and `docs/WORK-LOG.md`.
+- Clean build: `mvn -U -B clean package -pl forge-gui-desktop -am -DskipTests` -> `BUILD SUCCESS` in 225,910 ms with 3 non-fatal warnings, using BellSoft LibericaJDK 17.0.21.1+5-LTS, Apache Maven 3.9.16, Windows 11 Home 10.0.26300 amd64, AMD Ryzen AI 9 365 (10 cores/20 logical), ~31.12 GiB RAM.
+- Existing `sim` runner completed a two-player Commander game (seed 1001; fixed precons `Abzan Armor` vs `Adaptive Enchantment`) and a four-player Commander pod (seed 2001; four fixed precons); both reproduced identical winner/turn/loss reasons on fresh-profile repeats with exit 0. Startup/card load was ~27–29 s; runner game time was 5,635–5,958 ms (2p) and 41,889–45,014 ms (4p).
+- `forge.HeadlessStartupTest` passed: 5 tests, 0 failures/errors/skipped.
+- **Diagnosed defects:** timeout probes (`-c 1`, `-c 5`) print `Stopping slow match as draw` but then report both players won and the first player as Match Result winner (1–0) with exit 0, because `Game.setGameOver(Draw)` marks null-outcome players as `PlayerOutcome.win()` and `GameOutcome.isDraw()` ignores `winCondition == Draw`. A missing deck prints `Could not load deck ... match cannot start` and exits 0 with no Game Result.
+- Source observations from the earlier audit remain valid where not contradicted (runner batch execution is sequential; `simulateOffthreadGame()` returns `null`; startup/card loading is tightly coupled to Forge initialization).
+- No performance benchmark, crash/fault-injection test, or full distribution-profile build has been run yet.
 
 ## Current M0.5 work queue
 
 See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
-1. M0.5.1 — Clean headless simulation baseline.
+1. M0.5.1 — Clean headless simulation baseline (executed; docs PR pending; timeout/exit classification follow-up open).
 2. M0.5.2 — Commander performance benchmark.
 3. M0.5.3 — Isolated workers and concurrency.
 4. M0.5.4 — Forge runtime resource inventory.
@@ -54,38 +52,48 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 ## Latest session handoff
 
 **Date:** 2026-12-23  
-**Agent:** ChatGPT source-audit and task-definition session  
-**Branch updated:** `develop`  
-**Code changes:** None  
-**Runtime tests:** None  
-**Task records:** M0.5.1 through M0.5.8 created under `docs/issues/`.
+**Agent:** OpenCode local coding agent  
+**Task(s):** M0.5.1  
+**Branch:** `m0.5.1-headless-baseline` (from `origin/develop` at `10e1e55d35dcc634e47037b5f12334977cda3a59`)  
+**Commit:** `51f014743fc` (M0.5.1 baseline docs; PR head may include a small docs-link update)  
+**PR:** https://github.com/cody15johnson/Goldforge/pull/3  
+**Working tree:** clean after documentation commit
 
 ### Findings
-Source-level findings are summarized in `docs/MILESTONE-0.5-STATUS.md`. GitHub Issues are disabled, so Markdown task records are the canonical tickets until the repository owner enables Issues.
+- Clean desktop build succeeds and existing `sim` runner completes two-player and four-player Commander runs headlessly. Fixed fixtures/seeds reproduced identical winner, turn, and loss reasons on fresh-profile repeats.
+- Timeout classification defect: `-c 1`/`-c 5` print `Stopping slow match as draw` but report both players won and first player as Match Result winner (1–0), exit 0. Source: `Game.setGameOver(Draw)` + `Player.onGameOver()` assign `PlayerOutcome.win()`; `GameOutcome.isDraw()` ignores `winCondition == Draw`.
+- Missing deck prints `Could not load deck ... match cannot start` and exits 0 with no Game Result; failure exit status unreliable. Crash/exception path is source-inspected only.
+- Startup/card load (~27–29 s) dominates single-game wall time. Four-player pod game time was 41,889–45,014 ms in two samples; not a benchmark.
+- Non-fatal output: 19 unassigned cards and upcoming MDD set warning; four-player AI warnings (`confirmAction` missing for Felothar/Bello; one invalid AI attack declaration per run).
 
 ### Implemented
-- Added `AGENTS.md` with shared local/remote coding-agent rules.
-- Added this cross-agent handoff.
-- Added `docs/WORK-LOG.md`.
-- Added `docs/MILESTONE-0.5-STATUS.md`.
-- Added `docs/MILESTONE-0.5-BACKLOG.md` and eight task records under `docs/issues/`.
+- Updated `docs/issues/M0.5.1-headless-baseline.md`, `docs/MILESTONE-0.5-STATUS.md`, `docs/WORK-LOG.md`, and this handoff with environment, commands, fixtures/hashes, run results, findings, blockers, and next steps.
+- No application code, build configuration, dependencies, deck fixtures, or runtime behavior changed.
 
 ### Tests run
-No Maven build, unit tests, headless games, hardware benchmark, or concurrency tests were run. This session inspected source through GitHub only.
+- Build: `mvn -U -B clean package -pl forge-gui-desktop -am -DskipTests` -> `BUILD SUCCESS` (225,910 ms; 3 non-fatal warnings).
+- Two-player Commander seed 1001: 34.809 s wall / 28.634 s startup / 5,958 ms game, exit 0; repeat 33.425 s / 27.626 s / 5,635 ms, identical outcome.
+- Four-player Commander pod seed 2001: 69.902 s wall / 27.810 s startup / 41,889 ms game, exit 0; repeat 72.747 s / 27.536 s / 45,014 ms, identical outcome.
+- Timeout probes `-c 1` and `-c 5`: reproduced misclassification as win, exit 0.
+- Invalid deck `Missing Deck.dck`: no Game Result, exit 0.
+- `mvn -U -B test -pl forge-gui-desktop -am -Dtest=HeadlessStartupTest -Dsurefire.failIfNoSpecifiedTests=false`: 5 tests run, 0 failures/errors/skipped (4.453 s test time).
+- Not run: full `-P windows-linux install`, crash injection, M0.5.2 benchmark.
 
 ### Remaining
-Start M0.5.1 on the user's local development machine. Record the exact environment, build, deck fixtures, seeds, commands, outputs, and limitations.
+- Review PR https://github.com/cody15johnson/Goldforge/pull/3 to `develop`; do not merge without owner approval.
+- Decide/authorize a scoped follow-up for timeout/draw classification and non-zero failure exit status, or handle classification in the Goldforge adapter/telemetry layer before relying on structured results. Acceptance criterion “Timeout, draw, crash and incomplete game are distinct” remains unchecked.
+- Proceed to M0.5.2 using the recorded fixtures/seeds and separate startup from steady-state game execution.
 
 ### Blockers and risks
-- GitHub Issues are disabled at repository level; enable them in repository Settings if native issue tracking is desired.
-- Local runtime validation is required; source inspection cannot establish throughput or hardware needs.
-- Do not treat the 120-second per-game timeout as a runtime estimate.
+- Timeout/draw/win misclassification and exit 0 on invalid input block structured-result acceptance.
+- Only one hardware/OS stack and one seed per configuration; observed timing variance (5,635–5,958 ms 2p; 41,889–45,014 ms 4p) means these results are not throughput measurements.
+- Maven was not on `PATH` on this machine; Maven 3.9.16 was staged outside the repo for the build.
 
-### Safeguards
-No application code, runtime configuration, dependencies, or Forge resources were changed. No performance figures were invented. Do not begin broad resource extraction or parallelization before a minimal proof and regression tests.
+### Safeguards / deliberately not changed
+- No application code, build configuration, dependencies, decks, or runtime behavior changed. No parallelization, refactoring, resource extraction, AI tuning, or PR merge.
 
 ### Next action
-Have the local coding agent read `AGENTS.md`, `docs/AGENT-HANDOFF.md`, the backlog index, and M0.5.1. Run only the baseline scope first, then commit/push a focused branch and update the handoff.
+- Owner/ChatGPT reviews PR https://github.com/cody15johnson/Goldforge/pull/3; decide whether to fund a scoped runner classification/exit-code fix (with tests) or account for it in the adapter/telemetry proof; then run M0.5.2 baseline benchmark.
 
 ## Handoff template
 
