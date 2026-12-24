@@ -16,6 +16,23 @@ This roadmap is directional. Milestones should be refined into scoped issues aft
 
 **Exit criteria:** A reviewed feasibility report, reproducible baseline run, documented integration approach, and prioritized implementation plan.
 
+## M0.5 — Architecture proof of concept
+
+Convert the source-level M0 audit into runtime evidence before committing to broad implementation or hosted infrastructure.
+
+- M0.5.1 — Clean headless simulation baseline.
+- M0.5.2 — Commander performance and resource benchmark.
+- M0.5.3 — Isolated workers, concurrency, and recovery.
+- M0.5.4 — Forge runtime resource inventory and update boundaries.
+- M0.5.5 — Goldforge-owned engine/session adapter.
+- M0.5.6 — Structured experiment, game, event, and decision telemetry.
+- M0.5.7 — Independent Goldforge AI controller integration seam.
+- M0.5.8 — Local browser service, security, and packaging evaluation.
+
+**Exit criteria:** Reproducible runtime baseline, measured local throughput/resource use, demonstrated worker and adapter feasibility, documented resource dependencies, telemetry proof, AI controller seam proof, and a deployment recommendation grounded in measurements.
+
+Task definitions: `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. GitHub Issues are currently disabled, so these Markdown task records are canonical until Issues are enabled.
+
 ## M1 — Deck ingestion and static analysis
 
 - Import Forge deck files and common text decklists.
