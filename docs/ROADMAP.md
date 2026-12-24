@@ -105,6 +105,16 @@ These are approved long-term product directions, not active implementation work.
 - Support owned-cards-only and owned-cards-first recommendation modes, alongside unrestricted theoretical recommendations.
 - Snapshot/version collection state when it affects a recommendation or experiment so results remain reproducible.
 
+### Interactive Gameplay — [Epic #4](https://github.com/cody15johnson/Goldforge/issues/4)
+
+- Explore retaining/adapting Forge's interactive gameplay experience so users can play saved deck versions against bots and, where feasible, other players.
+- Treat interactive play as complementary to automated simulation: it helps users experience sequencing, decision-making, interaction, and the feel of deck changes.
+- Evaluate reuse of Forge desktop/web gameplay UI and supporting services rather than assuming a wholesale rewrite or unchanged retention.
+- Separate gameplay UI modernization from retaining mature gameplay functionality; the existing Forge deck editor may be feature-rich but still require substantial UX work.
+- Investigate local play first, with human multiplayer modes (hot-seat, LAN, online) evaluated separately for feasibility, privacy, and security.
+- Link user-initiated games to immutable deck versions and engine/data versions where appropriate.
+- This is a long-term exploration, not an M0.5 implementation task. Revisit after engine/resource boundaries, AI controller integration, and local browser/packaging proofs.
+
 ### Shared design principles
 
 - Deck editing and collection management are separate capabilities with an intentional integration point.
