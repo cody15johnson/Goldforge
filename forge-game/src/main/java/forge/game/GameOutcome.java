@@ -121,6 +121,9 @@ public final class GameOutcome implements Iterable<Entry<RegisteredPlayer, Playe
     }
 
     public boolean isDraw() {
+        if (winCondition == GameEndReason.Draw) {
+            return true;
+        }
         for (PlayerStatistics stats : playerRating.values()) {
             if (stats.getOutcome().hasWon()) {
                 return false;
@@ -130,6 +133,9 @@ public final class GameOutcome implements Iterable<Entry<RegisteredPlayer, Playe
     }
 
     public boolean isWinner(final LobbyPlayer who) {
+        if (winCondition == GameEndReason.Draw) {
+            return false;
+        }
         for (Entry<RegisteredPlayer, PlayerStatistics> pv : playerRating.entrySet())
             if (pv.getValue().getOutcome().hasWon() && pv.getKey().getPlayer().equals(who))
                 return true;
@@ -137,6 +143,9 @@ public final class GameOutcome implements Iterable<Entry<RegisteredPlayer, Playe
     }
 
     public boolean isWinner(final RegisteredPlayer who) {
+        if (winCondition == GameEndReason.Draw) {
+            return false;
+        }
         for (Entry<RegisteredPlayer, PlayerStatistics> pv : playerRating.entrySet())
             if (pv.getValue().getOutcome().hasWon() && pv.getKey().equals(who))
                 return true;
@@ -149,6 +158,9 @@ public final class GameOutcome implements Iterable<Entry<RegisteredPlayer, Playe
      * @return the winner
      */
     public LobbyPlayer getWinningLobbyPlayer() {
+        if (winCondition == GameEndReason.Draw) {
+            return null;
+        }
         for (Entry<RegisteredPlayer, PlayerStatistics> ps : playerRating.entrySet()) {
             if (ps.getValue().getOutcome().hasWon()) {
                 return ps.getKey().getPlayer();
@@ -164,6 +176,9 @@ public final class GameOutcome implements Iterable<Entry<RegisteredPlayer, Playe
      * distinguish between human player names (a problem for hotseat games).
      */
     public RegisteredPlayer getWinningPlayer() {
+        if (winCondition == GameEndReason.Draw) {
+            return null;
+        }
         for (Entry<RegisteredPlayer, PlayerStatistics> pair : playerRating.entrySet()) {
             if (pair.getValue().getOutcome().hasWon()) {
                 return pair.getKey();
@@ -195,6 +210,9 @@ public final class GameOutcome implements Iterable<Entry<RegisteredPlayer, Playe
      * @return the win spell effect
      */
     public String getWinSpellEffect() {
+        if (winCondition == GameEndReason.Draw) {
+            return null;
+        }
         for (PlayerStatistics stats : playerRating.values()) {
             PlayerOutcome po = stats.getOutcome();
             if (po.hasWon()) {
