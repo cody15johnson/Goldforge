@@ -1,0 +1,75 @@
+# Goldforge Roadmap
+
+This roadmap is directional. Milestones should be refined into scoped issues after the relevant feasibility work. No milestone implies permission to make broad changes to Forge before review.
+
+## M0 — Forge feasibility and architecture audit
+
+- Pin and record the starting Forge revision.
+- Build and run Forge headlessly from a clean environment.
+- Verify repeatable Commander simulation, including multiplayer pods if supported.
+- Determine what game results and per-turn/per-decision state can be captured.
+- Map Forge AI architecture, extension points, and known limitations.
+- Assess how to run baseline and experimental AI implementations side by side.
+- Review build, test, packaging, and contribution workflows.
+- Recommend desktop/browser architecture based on evidence.
+- Record risks, constraints, and a proposed technical architecture.
+
+**Exit criteria:** A reviewed feasibility report, reproducible baseline run, documented integration approach, and prioritized implementation plan.
+
+## M1 — Deck ingestion and static analysis
+
+- Import Forge deck files and common text decklists.
+- Validate Commander deck construction and legality against a defined card-data source.
+- Establish card identity, printing, oracle-text, and metadata handling.
+- Classify card roles with confidence/provenance rather than treating roles as mutually exclusive.
+- Report curve, mana sources, ramp, draw, interaction, board wipes, protection, recursion, tutors, and win conditions.
+- Persist deck versions and analysis snapshots.
+
+## M2 — Simulation and benchmark infrastructure
+
+- Build a repeatable experiment runner around Forge.
+- Support goldfish and Commander matchup experiments.
+- Establish a curated archetype and benchmark-deck library.
+- Capture game outcomes, turn-level metrics, and decision traces where technically feasible.
+- Control and record seeds, player positions, pod composition, rules/configuration, AI version, and deck versions.
+- Store raw results and derived metrics.
+- Report sample sizes and uncertainty; distinguish goldfish, AI matchup, and other measures.
+
+## M3 — Improved AI
+
+- Establish Forge AI baseline results before tuning.
+- Improve strategic sequencing, threat assessment, removal, combat, resource management, mulligans, synergy awareness, and multiplayer behavior.
+- Explore archetype-aware profiles and alternative decision approaches.
+- Evaluate every change against the benchmark suite.
+- Maintain holdout decks and regression gates.
+
+## M4 — Evidence-based recommendations
+
+- Detect structural weaknesses from deck analysis and simulation.
+- Generate candidate substitutions using validated card data.
+- Test single-card changes and selected combinations.
+- Explain expected benefits, observed results, matchup-specific tradeoffs, and confidence.
+- Let users approve or reject recommendations.
+
+## M5 — Experimental and autonomous optimization
+
+- Generate constrained deck variants.
+- Compare variants across a balanced opponent portfolio.
+- Support user-defined locked cards, budget, strategy, and deckbuilding constraints.
+- Provide assisted, experimental, and autonomous modes.
+- Prevent overfitting to a narrow benchmark.
+
+## M6 — Product packaging and format expansion
+
+- Deliver desktop packaging and installer.
+- Evaluate and deliver browser deployment.
+- Improve onboarding, experiment management, and reporting UX.
+- Add formats beyond Commander using format-specific validation and test suites.
+
+## Cross-cutting requirements
+
+- Preserve upstream Forge attribution, licensing, and contribution boundaries.
+- Keep rules-engine modifications isolated and justified.
+- Automate tests and reproducible benchmark runs.
+- Document known simulation and AI limitations.
+- Avoid mandatory paid services in the initial architecture.
