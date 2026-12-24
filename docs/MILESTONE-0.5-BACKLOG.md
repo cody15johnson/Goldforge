@@ -1,6 +1,6 @@
 # Milestone 0.5 Backlog
 
-**Status:** Ticket definitions created in-repository. GitHub Issues are currently disabled for this repository (GitHub API returned HTTP 410: "Issues has been disabled in this repository"). These Markdown tickets are therefore the canonical task records until the repository owner enables GitHub Issues.
+**Status:** GitHub Issues are enabled. Use the corresponding native GitHub issues as the active task trackers; the Markdown files remain the detailed in-repository task specifications and collaboration records.
 
 **Target integration branch:** `develop`. Implementation must use focused feature branches and PRs; do not commit code directly to `master` or merge without owner approval.
 
@@ -27,4 +27,4 @@ For every ticket:
 5. Open a PR to `develop`; do not merge without owner approval.
 6. Distinguish source review from executed tests and runtime measurements.
 
-When GitHub Issues are enabled, these Markdown tickets can be migrated to Issues, retaining their M0.5 IDs and links.
+Native GitHub Issues are enabled. Keep each issue and its corresponding Markdown specification synchronized when scope or acceptance criteria change. Long-term product epics are tracked separately: [Deck Management & Editor #1](https://github.com/cody15johnson/Goldforge/issues/1) and [Player Collection Management #2](https://github.com/cody15johnson/Goldforge/issues/2).
