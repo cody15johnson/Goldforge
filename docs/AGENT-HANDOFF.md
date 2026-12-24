@@ -55,7 +55,8 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 **Agent:** OpenCode local coding agent  
 **Task(s):** M0.5.1  
 **Branch:** `m0.5.1-headless-baseline` (from `origin/develop` at `10e1e55d35dcc634e47037b5f12334977cda3a59`)  
-**Commit:** see PR head; documentation update commit to be recorded in the PR  
+**Commit:** `51f014743fc` (M0.5.1 baseline docs; PR head may include a small docs-link update)  
+**PR:** https://github.com/cody15johnson/Goldforge/pull/3  
 **Working tree:** clean after documentation commit
 
 ### Findings
@@ -79,7 +80,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 - Not run: full `-P windows-linux install`, crash injection, M0.5.2 benchmark.
 
 ### Remaining
-- Review PR to `develop`; do not merge without owner approval.
+- Review PR https://github.com/cody15johnson/Goldforge/pull/3 to `develop`; do not merge without owner approval.
 - Decide/authorize a scoped follow-up for timeout/draw classification and non-zero failure exit status, or handle classification in the Goldforge adapter/telemetry layer before relying on structured results. Acceptance criterion “Timeout, draw, crash and incomplete game are distinct” remains unchecked.
 - Proceed to M0.5.2 using the recorded fixtures/seeds and separate startup from steady-state game execution.
 
@@ -92,7 +93,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 - No application code, build configuration, dependencies, decks, or runtime behavior changed. No parallelization, refactoring, resource extraction, AI tuning, or PR merge.
 
 ### Next action
-- Owner/ChatGPT reviews the PR; decide whether to fund a scoped runner classification/exit-code fix (with tests) or account for it in the adapter/telemetry proof; then run M0.5.2 baseline benchmark.
+- Owner/ChatGPT reviews PR https://github.com/cody15johnson/Goldforge/pull/3; decide whether to fund a scoped runner classification/exit-code fix (with tests) or account for it in the adapter/telemetry proof; then run M0.5.2 baseline benchmark.
 
 ## Handoff template
 

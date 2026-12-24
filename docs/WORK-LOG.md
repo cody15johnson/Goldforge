@@ -41,7 +41,7 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 ## 2026-12-23 — M0.5.1 clean headless simulation baseline executed
 
 **Agent:** OpenCode local coding agent  
-**Branch:** `m0.5.1-headless-baseline` (from `origin/develop` at `10e1e55d35dcc634e47037b5f12334977cda3a59`)  
+**Branch:** `m0.5.1-headless-baseline` (from `origin/develop` at `10e1e55d35dcc634e47037b5f12334977cda3a59`; baseline docs commit `51f014743fc`; PR https://github.com/cody15johnson/Goldforge/pull/3)  
 **Implemented:** Documentation only; no application/build/deck/runtime changes.
 
 ### Environment
