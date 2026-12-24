@@ -41,7 +41,8 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 ## 2026-12-24 — M0.5.2 Commander performance pilot benchmark
 
 **Agent:** OpenCode local coding agent  
-**Branches:** `m05/commander-performance-benchmark` (Stage B, from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`); Stage A fix remains separately on `fix/m05-headless-result-classification` (Issue #5, PR #6, open/unmerged); baseline docs remain on PR #3 (open/unmerged)  
+**Branches:** `m05/commander-performance-benchmark` (Stage B, from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; PR #7 open/unmerged); Stage A fix remains separately on `fix/m05-headless-result-classification` (Issue #5, PR #6, open/unmerged); baseline docs remain on PR #3 (open/unmerged)  
+**Commit:** `ba377ddfb8c8afcfa24ff74261837b67e0e7faf2` (`bench: record M0.5.2 Commander performance pilot benchmark`), plus follow-up docs link commit  
 **Runtime validation:** Performed on local Windows 11 machine; benchmark commands and projections are in `docs/benchmarks/m0.5.2/REPORT.md`.
 
 ### Findings
@@ -64,4 +65,4 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 - Full 25/100/500/1000-game batches, multi-seed steady-state repeats, Flat Monte Carlo, heap/GC instrumentation, worker concurrency/memory scaling, and non-Windows runs were not executed. No Maven tests were run for this docs/data-only branch.
 
 ### Next
-Review Stage B PR (owner approval required; do not merge), then proceed to M0.5.3 isolated worker proof using these fixtures and baseline while accounting for the unmerged Stage A correctness fix.
+Review Stage B PR #7 (owner approval required; do not merge), then proceed to M0.5.3 isolated worker proof using these fixtures and baseline while accounting for the unmerged Stage A correctness fix.
