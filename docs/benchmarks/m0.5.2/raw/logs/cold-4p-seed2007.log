@@ -1,0 +1,50 @@
+Error handling registered!
+01:01:21 [INFO ] GuiBase: ##########################################
+01:01:21 [INFO ] GuiBase: APP: Forge v.2.0.17-SNAPSHOT-12.24
+01:01:21 [INFO ] GuiBase: GUI: Desktop
+01:01:21 [INFO ] GuiBase: Java: 17.0.21.1 (BellSoft)
+01:01:21 [INFO ] GuiBase: OS: Windows 11 10.0 amd64
+01:01:21 [INFO ] GuiBase: RAM: 4096 MB max, 20 CPUs
+01:01:21 [INFO ] GuiBase: ##########################################
+Language 'en-US' loaded successfully.
+(ThreadUtil first call): Running with priority 5
+Read cards: 34491 files in 1 ms (25 parts) using thread pool
+Upcoming set Marvel: Darkhold Destiny (MDD) dated in the future. All `upcoming` cards will be added to this set with unknown rarity.
+The card A-Alrund's Epiphany was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Baba Lysaga, Night Witch was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Divide by Zero was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Esika's Chariot was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Faceless Haven was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Fires of Invention was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Goldspan Dragon was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Hullbreaker Horror was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Kumano Faces Kakkazan was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Luminarch Aspirant was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Monster Manual was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Omnath, Locus of Creation was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-The Meathook Massacre was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card A-Unholy Heat was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Blinding Radiance was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Goblin Bruiser was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Ogre Painbringer was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Shark Pup was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Titanic Pelagosaur was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+The card Treetop Recluse was not assigned to any set. Adding it to UNKNOWN set... to fix see res/editions/ folder. 
+Upcoming set Marvel: Darkhold Destiny (MDD) dated in the future. All `upcoming` cards will be added to this set with unknown rarity.
+Read cards: 865 files in 0 ms (8 parts) using thread pool
+Simulation mode
+Ai(1)-Abzan Armor [TDC] [2025] vs Ai(2)-Adaptive Enchantment [C18] [2018] vs Ai(3)-Ahoy Mateys [LCC] [2023] vs Ai(4)-Animated Army [BLC] [2024] - one game of Commander seed 2007
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Estrid, the Masked for forge.ai.ability.PermanentNoncreatureAi. Consider declaring an overloaded method
+Warning: default (ie. inherited from base class) implementation of confirmAction is used by Bello, Bard of the Brambles for forge.ai.ability.PermanentCreatureAi. Consider declaring an overloaded method
+Game Outcome: Match Duration 0m : 16s
+Game Outcome: Turn 15
+Game Outcome: Ai(1)-Abzan Armor [TDC] [2025] has lost because life total reached 0
+Game Outcome: Ai(2)-Adaptive Enchantment [C18] [2018] has lost because life total reached 0
+Game Outcome: Ai(3)-Ahoy Mateys [LCC] [2023] has lost because life total reached 0
+Game Outcome: Ai(4)-Animated Army [BLC] [2024] has won because all opponents have lost
+Match Result: Ai(1)-Abzan Armor [TDC] [2025]: 0 Ai(2)-Adaptive Enchantment [C18] [2018]: 0 Ai(3)-Ahoy Mateys [LCC] [2023]: 0 Ai(4)-Animated Army [BLC] [2024]: 1 
+
+Game Result: Game 1 ended in 18083 ms. Ai(4)-Animated Army [BLC] [2024] has won!
+
