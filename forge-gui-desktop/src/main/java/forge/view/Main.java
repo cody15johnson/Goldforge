@@ -81,9 +81,10 @@ public final class Main {
         }
 
         // command line startup here
+        int exitCode = 0;
         switch (mode) {
             case "sim":
-                SimulateMatch.simulate(args);
+                exitCode = SimulateMatch.simulate(args);
                 break;
 
             case "parse":
@@ -99,7 +100,7 @@ public final class Main {
                 break;
         }
 
-        System.exit(0);
+        System.exit(exitCode);
     }
 
     /**
