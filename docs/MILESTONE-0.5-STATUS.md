@@ -1,6 +1,6 @@
 # Milestone 0.5 — Architecture Proof of Concept
 
-**Status:** Source audit complete; runtime proof pending.  
+**Status:** M0.5.1 baseline executed and headless correctness defects fixed/tested (PRs pending review); M0.5.2 benchmark pending.  
 **Integration branch:** `develop`.
 
 ## Objective
@@ -36,6 +36,8 @@ These are source observations, not runtime validation results.
 - Record exact commit, Java version, OS, hardware, commands, deck fixtures, and seeds.
 
 **Exit:** Another developer can reproduce the same baseline procedure and obtain valid structured results.
+
+**Status (2026-12-24):** Baseline completed on Windows 11 / AMD Ryzen AI 9 365 / 31.12 GiB RAM / BellSoft LibericaJDK 17.0.21.1 / Maven 3.9.16; clean desktop build succeeded and 2p (seed 1001) and 4p Commander pod (seed 2001) runs completed with repeatable winners/turns. Baseline docs are in open PR #3 (`m0.5.1-headless-baseline`). Two correctness defects found in the baseline are fixed and tested on `fix/m05-headless-result-classification` (implementation commit `456cdf4de2d64a3e8ce2b85de1046550dbc94b74`, Issue #5): timeout draws are no longer reported as player victories, and missing/invalid decks return exit 2 while execution failures return exit 1 (completed wins, ordinary draws, and timeout draws exit 0). Regression suite: 7 new result-classification tests, 2 forked-JVM exit-code tests, 15-test broader desktop subset, and 23 forge-game tests all passed. Remaining limitation: timeout-vs-ordinary-draw cause is represented only at the runner result level (`TIMEOUT_DRAW` vs `DRAW`), not as a distinct engine `GameEndReason`; an adapter/result-schema draw-cause field is the proposed smallest extension.
 
 ### 0.5.2 — Simulation performance benchmark
 
