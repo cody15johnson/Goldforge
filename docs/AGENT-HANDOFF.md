@@ -8,7 +8,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
 - Current mode: M0.5.1 headless baseline completed and timeout/draw/exit-status defects fixed and tested; M0.5.2 benchmark next.
-- Open M0.5.1 PRs (unmerged, owner approval required): PR #3 baseline documentation on `m0.5.1-headless-baseline`; Stage A fix PR from `fix/m05-headless-result-classification` for Issue #5.
+- Open M0.5.1 PRs (unmerged, owner approval required): PR #3 baseline documentation on `m0.5.1-headless-baseline`; Stage A fix PR #6 from `fix/m05-headless-result-classification` for Issue #5.
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.

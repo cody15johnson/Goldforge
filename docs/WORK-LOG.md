@@ -41,7 +41,7 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 ## 2026-12-24 — M0.5.1 headless baseline fix and verification
 
 **Agent:** OpenCode local coding agent  
-**Branches:** `m0.5.1-headless-baseline` (PR #3, open/unmerged baseline docs) and `fix/m05-headless-result-classification` (Issue #5; implementation commit `456cdf4de2d64a3e8ce2b85de1046550dbc94b74`)  
+**Branches:** `m0.5.1-headless-baseline` (PR #3, open/unmerged baseline docs) and `fix/m05-headless-result-classification` (Issue #5; PR #6; implementation commit `456cdf4de2d64a3e8ce2b85de1046550dbc94b74`)  
 **Runtime validation:** Performed on local Windows 11 machine (AMD Ryzen AI 9 365, 31.12 GiB RAM, BellSoft LibericaJDK 17.0.21.1, Maven 3.9.16)
 
 ### Findings
