@@ -41,8 +41,8 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 ## 2026-12-24 - M0.5.1 Stage A CLI input validation
 
 **Agent:** OpenCode local coding agent  
-**Branch:** `fix/m05-cli-input-validation`, branched from `origin/develop` at `fa3a4c4c220`  
-**Commits:** `f9993218496` (cherry-pick/re-apply of PR #6 implementation `456cdf4de2d`), `904cab0c6c5` (validation + tests); docs follow-up commit  
+**Branch:** `fix/m05-cli-input-validation`, branched from `origin/develop` at `fa3a4c4c220`; PR #8 open/unmerged (https://github.com/cody15johnson/Goldforge/pull/8)  
+**Commits:** `f9993218496` (cherry-pick/re-apply of PR #6 implementation `456cdf4de2d`), `904cab0c6c5` (validation + tests), `d8a66ddb2fc` (docs), plus PR-link docs follow-up  
 **Code changes:** `SimulateMatch` CLI validation; new `SimulateMatchCliValidationTest`; extended `HeadlessSimulationExitCodeTest`  
 **Runtime validation:** Yes, targeted tests and rebuilt-JAR process probes
 

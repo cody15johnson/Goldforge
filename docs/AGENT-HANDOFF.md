@@ -32,9 +32,9 @@ GitHub Issues are enabled. Use the corresponding native GitHub Issue for task-sp
 **Date:** 2026-12-24  
 **Agent:** OpenCode local coding agent  
 **Task:** M0.5.1 Stage A (CLI input-validation follow-up to PR #6)  
-**Branch:** `fix/m05-cli-input-validation`, from `origin/develop` `fa3a4c4c220`  
-**Commits:** `f9993218496` (re-applied PR #6 implementation `456cdf4de2d`), `904cab0c6c5` (validation/tests), plus docs commit  
-**Working tree:** clean after docs commit; branch not yet pushed/PR opened at time of writing this note (PR link added in follow-up docs commit)
+**Branch:** `fix/m05-cli-input-validation` (PR #8, open/unmerged: https://github.com/cody15johnson/Goldforge/pull/8), from `origin/develop` `fa3a4c4c220`  
+**Commits:** `f9993218496` (re-applied PR #6 implementation `456cdf4de2d`), `904cab0c6c5` (validation/tests), `d8a66ddb2fc` (docs), plus PR-link follow-up  
+**Working tree:** clean after docs commit; PR #8 is open/unmerged
 
 ### Findings
 - `origin/develop` does not include PR #6 (`27ade497256`, open/unmerged), so the Stage A branch re-applies its exit-code/result-classification implementation commit to satisfy the 0/1/2 exit contract.
