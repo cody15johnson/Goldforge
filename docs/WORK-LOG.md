@@ -67,7 +67,7 @@ Open PR #8; owner decides review/merge order with overlapping PR #6. Invalid `-f
 ## 2026-12-26 — M0.5.3 Stage B/C isolated-worker proof
 
 **Agent:** OpenCode local coding agent  
-**Branch:** `m05/isolated-worker-proof`, from `origin/develop` `fa3a4c4c220`; PR opened to `develop` without merging (link added in follow-up docs commit)  
+**Branch:** `m05/isolated-worker-proof`, from `origin/develop` `fa3a4c4c220`; PR #33 opened to `develop` without merging: https://github.com/cody15johnson/Goldforge/pull/33 (evidence commit `81cf79e161e`)  
 **Code changes:** None to product code. Experimental harness/evidence only under `docs/benchmarks/m0.5.3/` (`worker/PersistentWorker.java`, `harness/{gf_harness,run_experiments,analyze}.py`, `README.md`, `REPORT.md`, `raw/`).  
 **Runtime validation:** Yes — selftest, determinism, 36-game soak, 5 failure scenarios, 27 measurement trials (93 games)
 

@@ -5,7 +5,7 @@ below are measured/derived evidence; the architecture recommendation in §6 is a
 pending owner direction**, not an accepted decision. No product code or production protocol
 was added.
 
-Branch: `m05/isolated-worker-proof` (base `fa3a4c4c220` on `origin/develop`).
+Branch: `m05/isolated-worker-proof` (base `fa3a4c4c220` on `origin/develop`; PR #33 to `develop`, open/unmerged: https://github.com/cody15johnson/Goldforge/pull/33; evidence commit `81cf79e161e`).
 Measured artifact: `forge-gui-desktop/target/forge-gui-desktop-2.0.17-SNAPSHOT-jar-with-dependencies.jar`
 (SHA-256 `E58F80AA656EDC8B26C71D4DBD534126F2350B40875D0596B44297900ED6AF8E`, 34,044,519 bytes),
 built from `develop` without unmerged PR #6/#7/#8. Harness is under `docs/benchmarks/m0.5.3/`.

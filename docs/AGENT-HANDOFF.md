@@ -7,7 +7,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Project: Goldforge, based on the Card-Forge/Forge repository.
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
-- Current mode: runtime proof in progress. M0.5.1 baseline/result-classification/Stage A CLI fixes are open/unmerged (PRs #3/#6/#8); M0.5.2 benchmark is open/unmerged (PR #7); M0.5.3 Stage B/C isolated-worker proof is complete on branch `m05/isolated-worker-proof` with a PR to `develop` (open/unmerged; recommendation proposal pending owner direction).
+- Current mode: runtime proof in progress. M0.5.1 baseline/result-classification/Stage A CLI fixes are open/unmerged (PRs #3/#6/#8); M0.5.2 benchmark is open/unmerged (PR #7); M0.5.3 Stage B/C isolated-worker proof is complete on branch `m05/isolated-worker-proof` with PR #33 to `develop` (open/unmerged: https://github.com/cody15johnson/Goldforge/pull/33; recommendation proposal pending owner direction).
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
@@ -33,7 +33,7 @@ GitHub Issues are enabled. Use the corresponding native GitHub Issue for task-sp
 **Agent:** OpenCode local coding agent  
 **Task(s):** M0.5.3 Stage B/C experimental isolated-worker proof (+ Stage A/B status pointers)  
 **Branch:** `m05/isolated-worker-proof`, from `origin/develop` `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`  
-**Commit / PR:** evidence/docs commit on this branch; PR to `develop` opened without merging (PR number and commit SHA added in follow-up docs commit). PRs #3, #6, #7, #8 remain open/unmerged; do not merge without owner approval.  
+**Commit / PR:** evidence commit `81cf79e161e` on this branch; PR #33 to `develop` opened without merging: https://github.com/cody15johnson/Goldforge/pull/33 (follow-up docs commit adds this link). PRs #3, #6, #7, #8 remain open/unmerged; do not merge without owner approval.  
 **Working tree:** clean after docs commits (see git log if ahead)
 
 ### Findings
@@ -75,7 +75,7 @@ GitHub Issues are enabled. Use the corresponding native GitHub Issue for task-sp
 No application/product code, schemas, dependencies, build config, deck fixtures, resources, AI logic, or game rules were changed. No job queue, scheduler, production protocol, paid service, or deployment commitment. All experimental work is under `docs/benchmarks/m0.5.3/`. No PRs merged, no force-push, existing owner branches preserved.
 
 ### Next action
-Review/open PR for `m05/isolated-worker-proof` → `develop`; owner decides architecture proposal and merge order with PR #6/#8. After Stage A lands, re-run failure probes on the fixed build; if pool direction accepted, proceed to durable ledger + minimal supervisor design (not in this branch).
+Review PR #33 for `m05/isolated-worker-proof` → `develop` (https://github.com/cody15johnson/Goldforge/pull/33); owner decides architecture proposal and merge order with PR #6/#8. After Stage A lands, re-run failure probes on the fixed build; if pool direction accepted, proceed to durable ledger + minimal supervisor design (not in this branch).
 
 ## Current M0.5 work queue
 
