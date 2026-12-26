@@ -1,0 +1,7 @@
+{"case":"win","status":"completed","game_result":"win","winner":"Ai(1)-Abzan Armor","draw":false,"timeout_draw":false,"game_ms":5011,"timeout_interrupt_trace":false}
+{"case":"ordinary_draw","status":"completed","game_result":"draw","draw":true,"timeout_draw":false,"game_ms":1234,"timeout_interrupt_trace":false}
+{"case":"timeout_draw_stageA_format","status":"completed","game_result":"timeout_draw","draw":true,"timeout_draw":true,"game_ms":1001,"timeout_interrupt_trace":false}
+{"case":"timeout_draw_stageA_with_interrupt_trace","status":"completed","game_result":"timeout_draw","draw":true,"timeout_draw":true,"game_ms":1001,"timeout_interrupt_trace":true}
+{"case":"timeout_inconsistent_develop_format","status":"error","draw":false,"timeout_draw":false,"game_ms":1126,"timeout_interrupt_trace":false,"error":"inconsistent timeout output: timeout marker present but Game Result reports a winner (Game Result: Game 1 ended in 1126 ms. Ai(1)-Abzan Armor has won!)"}
+{"case":"missing_result","status":"error","draw":false,"timeout_draw":false,"timeout_interrupt_trace":false,"error":"Could not load deck - missing.dck, match cannot start"}
+{"case":"win_with_failure_marker","status":"error","draw":false,"timeout_draw":false,"game_ms":100,"timeout_interrupt_trace":false,"error":"Could not load deck - missing.dck, match cannot start"}
