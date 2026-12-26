@@ -1,0 +1,172 @@
+{
+  "schema": "goldforge-m053-worker-proof-v1",
+  "generated_utc": "2026-12-26T03:37:11+00:00",
+  "experimental": true,
+  "production_code_changes": false,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.15.2",
+  "java_exe": "C:\\Program Files\\BellSoft\\LibericaJDK-17\\bin\\java.exe",
+  "jar_path": "<REPO>\\forge-gui-desktop\\target\\forge-gui-desktop-2.0.17-SNAPSHOT-jar-with-dependencies.jar",
+  "jar_bytes": 34044519,
+  "jar_sha256": "E58F80AA656EDC8B26C71D4DBD534126F2350B40875D0596B44297900ED6AF8E",
+  "jvm_args": [
+    "-Xmx4096m",
+    "-Dio.netty.tryReflectionSetAccessible=true",
+    "-Dfile.encoding=UTF-8"
+  ],
+  "cwd_repo_relative": "forge-gui",
+  "deck_dir_repo_relative": "forge-gui/res/quest/commanderprecons",
+  "total_physical_memory_bytes": 33412730880,
+  "logical_processors": 20,
+  "decks": {
+    "2p": [
+      {
+        "file": "Abzan Armor [TDC] [2025].dck",
+        "bytes": 2344,
+        "sha256": "03412144B6F363F83873AA012E3AC77E5ECEA84C45D944B497190362195B8903"
+      },
+      {
+        "file": "Adaptive Enchantment [C18] [2018].dck",
+        "bytes": 2450,
+        "sha256": "A7553F18CF544A6440D67CE8698D9283566463533B33F838A4CE8D5D60B1821B"
+      }
+    ],
+    "4p": [
+      {
+        "file": "Abzan Armor [TDC] [2025].dck",
+        "bytes": 2344,
+        "sha256": "03412144B6F363F83873AA012E3AC77E5ECEA84C45D944B497190362195B8903"
+      },
+      {
+        "file": "Adaptive Enchantment [C18] [2018].dck",
+        "bytes": 2450,
+        "sha256": "A7553F18CF544A6440D67CE8698D9283566463533B33F838A4CE8D5D60B1821B"
+      },
+      {
+        "file": "Ahoy Mateys [LCC] [2023].dck",
+        "bytes": 2482,
+        "sha256": "A9F79C6AD83FEBB330DACFA3F7B9D839CB3403615E406365FB47F4FD486A6C98"
+      },
+      {
+        "file": "Animated Army [BLC] [2024].dck",
+        "bytes": 2298,
+        "sha256": "5E7ED7F8587387D2765915BC5B490D660B8C49FE9D8BE83C2A744D29975F238F"
+      }
+    ]
+  },
+  "git_head": "fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633",
+  "git_branch": "m05/isolated-worker-proof",
+  "git_status": "?? docs/benchmarks/",
+  "last_invocation_argv": [
+    "--suite",
+    "measurement"
+  ],
+  "harness_worker_compile": {
+    "command": [
+      "C:\\Program Files\\BellSoft\\LibericaJDK-17\\bin\\javac.exe",
+      "-encoding",
+      "UTF-8",
+      "-cp",
+      "<REPO>\\forge-gui-desktop\\target\\forge-gui-desktop-2.0.17-SNAPSHOT-jar-with-dependencies.jar",
+      "-d",
+      "<USER_HOME>\\AppData\\Local\\Temp\\gf-m053-worker-classes",
+      "<REPO>\\docs\\benchmarks\\m0.5.3\\worker\\PersistentWorker.java"
+    ],
+    "exit_code": 0
+  },
+  "classes_dir": "<USER_HOME>\\AppData\\Local\\Temp\\gf-m053-worker-classes",
+  "suite": "measurement",
+  "only_scenario": null,
+  "persistent_games_per_worker": {
+    "2p-w1": 5,
+    "2p-w2": 3,
+    "2p-w4": 2,
+    "4p-w1": 2,
+    "4p-w2": 2,
+    "4p-w4": 1
+  },
+  "baseline_note": "M0.5.2 baseline: 2p cold wall mean 42.959s (10 runs); 4p cold wall mean 71.404s (10 runs).",
+  "classifier_note": "PersistentWorker.classify is experimental harness code; sees only engine stdout captured per job. Develop build lacks PR #6/#8 exit-code/result plumbing.",
+  "invocations": [
+    {
+      "utc": "2026-12-24T07:10:26+00:00",
+      "suite": "selftest",
+      "argv": [
+        "--suite",
+        "selftest"
+      ]
+    },
+    {
+      "utc": "2026-12-24T07:10:35+00:00",
+      "suite": "determinism",
+      "argv": [
+        "--suite",
+        "determinism"
+      ]
+    },
+    {
+      "utc": "2026-12-24T07:15:00+00:00",
+      "suite": "soak",
+      "argv": [
+        "--suite",
+        "soak"
+      ]
+    },
+    {
+      "utc": "2026-12-26T03:21:46+00:00",
+      "suite": "failures",
+      "argv": [
+        "--suite",
+        "failures"
+      ]
+    },
+    {
+      "utc": "2026-12-26T03:32:10+00:00",
+      "suite": "failures",
+      "argv": [
+        "--suite",
+        "failures",
+        "--only-scenario",
+        "protocol-validation"
+      ]
+    },
+    {
+      "utc": "2026-12-26T03:32:28+00:00",
+      "suite": "failures",
+      "argv": [
+        "--suite",
+        "failures",
+        "--only-scenario",
+        "protocol-validation"
+      ]
+    },
+    {
+      "utc": "2026-12-26T03:32:53+00:00",
+      "suite": "failures",
+      "argv": [
+        "--suite",
+        "failures",
+        "--only-scenario",
+        "protocol-validation"
+      ]
+    },
+    {
+      "utc": "2026-12-26T03:34:13+00:00",
+      "suite": "failures",
+      "argv": [
+        "--suite",
+        "failures",
+        "--only-scenario",
+        "crash-cancel-isolation"
+      ]
+    },
+    {
+      "utc": "2026-12-26T03:37:12+00:00",
+      "suite": "measurement",
+      "argv": [
+        "--suite",
+        "measurement"
+      ]
+    }
+  ]
+}
