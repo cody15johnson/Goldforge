@@ -249,3 +249,29 @@ No implementation should be started merely because an idea appears in this refer
 ## 8. Audit limitations
 
 This is a source-level research audit, not a formal security, licensing, rules-correctness, or performance certification. Source files and project documentation were inspected, but external projects were not independently built or benchmarked as part of this work. Project-reported metrics are labeled as such. Revalidate repository state, branch, licenses, and implementation details before adopting any specific technique.
+
+
+### Proliferate — closest end-to-end desktop product reference
+Repository: https://github.com/cmiles7888/Proliferate
+
+**Why it matters:** Proliferate is a primary product/workflow reference for Goldforge. It is built around Forge rather than replacing the rules engine, and demonstrates a desktop application combining deck import/validation, AI-vs-AI Commander testing, reports, local history, card-data updates, and a pinned-engine refresh workflow.
+
+**Useful patterns**
+- A local Java application server with a lightweight browser UI and a clear bridge between application workflows and Forge.
+- Full-game AI testing, including Commander pods, alongside deck import, validation, matchup reports, CSV/JSON exports, and mana/card diagnostics.
+- Separate card-data synchronization from engine refresh; validate scripts against the installed engine, verify content hashes, stage updates, back up local files, and support rollback.
+- Pin Forge to an exact commit and refresh through a build/test/reviewed-PR workflow rather than blindly following upstream.
+- Preserve per-game seed assignment and detailed run records; use explicit experiment manifests when comparing variants.
+
+**Limitations and cautions**
+- Its optimizer is a heuristic candidate planner based on role, curve, theme, corpus frequency, and popularity. It does not establish that suggested swaps improve outcomes through controlled simulations.
+- Same-seed behavior is not a complete deterministic replay guarantee. Goldforge should bind all relevant RNG, thread, AI, deck, engine, and configuration inputs and test replay empirically.
+- Its paired-run comparison helper does not validate every experimental condition (including all opponent seats, per-game seeds, and complete run configuration).
+- Early-ended “likely wins” are included in its reported win tally/interval; Goldforge should keep inferred outcomes separate from completed-game estimates.
+- Its application shell is coupled to a broader product surface (live play, social/multiplayer, collection, deck builder, Deck Lab, and settings). The shell is not a drop-in Goldforge UI, though backend workflows and launcher patterns are valuable references.
+- Its engine-refresh workflow and patches demonstrate that upstream drift is recurring maintenance work. Build/test success alone is insufficient; Goldforge should add representative gameplay, interaction, determinism, and performance regression checks.
+- Review component-level GPL/NOTICE and attribution obligations before copying code. Conceptual and workflow inspiration does not itself authorize code reuse.
+
+**Goldforge application:** Keep Proliferate as a primary product reference alongside Grimório. Adopt the workflow patterns for deck import/validation, batch testing, reporting, local run history, card-data update safety, and reviewed Forge refreshes. Improve on it with immutable run provenance, validated paired experiments, exact-versus-inferred outcomes, trust/coverage reporting, and simulation-backed recommendations. Do not decide to fork it without a separate cost, licensing, architecture, and upstream-maintenance comparison.
+
+A deeper, dated source-level audit—including RNG findings, optimizer candidate provenance, updater behavior, engine-refresh workflow, application-shell assessment, and statistical caveats—is recorded in [Goldforge issue #11](https://github.com/cody15johnson/Goldforge/issues/11).
