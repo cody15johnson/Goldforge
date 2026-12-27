@@ -7,7 +7,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Project: Goldforge, based on the Card-Forge/Forge repository.
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
-- Current mode: source audit complete; runtime proof pending.
+- Current mode: minimal two-player headless Commander worker proof complete; broader M0.5 runtime proofs pending.
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
@@ -25,19 +25,16 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 
 ## Shared task tracking
 
-GitHub Issues are disabled in this repository (create-issue API returned HTTP 410). Until the owner enables them, the canonical tickets are Markdown files linked from `docs/MILESTONE-0.5-BACKLOG.md`. Git commits and pull requests on `develop` are the shared communication channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from GitHub.
+GitHub Issues are enabled in this repository (HTTP 410 from the earlier disabled state no longer applies). Native issues are active task trackers; the Markdown files under `docs/issues/` remain the detailed in-repository task specifications and collaboration records. Keep task records and corresponding GitHub issues synchronized for progress, decisions, blockers, and links. Git commits and pull requests on `develop` remain the shared review channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from Git.
 
 ## Latest verified checkpoint
 
-- Source-level audit reviewed Goldforge `develop`.
-- Forge has a headless simulation entry point at `forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java`.
-- The existing runner executes its normal game loop sequentially; `simulateOffthreadGame()` currently returns `null`.
-- A Forge Flat Monte Carlo benchmark exists at `forge-gui-desktop/src/test/java/forge/ai/FlatMonteCarloBenchmark.java`, but it is not a substitute for a four-player Commander workload benchmark.
-- The runner has a default per-game timeout (120 seconds in the inspected source) and reports per-game elapsed time.
-- Forge has structured game events and an abstract `PlayerController` seam, but Goldforge-owned telemetry and controller integration remain to be proven.
-- Forge resources and initialization are substantially coupled to `forge-gui`; do not assume the module can simply be removed.
-- Forge Web is a useful local browser-service reference, not a ready-made Goldforge analytics UI.
-- No clean build, runtime simulation, local hardware benchmark, or concurrency test was executed during the source audit.
+- Minimal additive `forge-worker` module implemented on `feat/m05-headless-worker-module` from `origin/develop` (`fa3a4c4c220...`); implementation commit `bc0ca2c66db0d304a4f16c9dae0bd099960b5876`.
+- `forge-worker` depends only on `forge-ai` (transitively `forge-game`/`forge-core`) + TestNG test scope; no `forge-gui*` on runtime/test classpath and no Forge source or `forge-gui/res` changes.
+- Goldforge-owned resource manifest (9 required / 6 optional), GUI-free `HeadlessBootstrap`, deck validation, seeded single-thread worker with timeout/cancellation/failure classification, direct `LobbyPlayerAi`/`Match` Commander execution, structured `goldforge.worker.result.v1` JSON, and single-request CLI are documented in `forge-worker/README.md`.
+- Local clean reactor test run: 42 tests passed, 0 failures/errors/skips (`mvn -o -pl forge-worker -am clean test ...`); real two-player Commander proof (seed 1001, Default/Hard, 40 life) completed twice in separate JVMs with identical non-timing JSON: player 2 (`Vampiric Bloodlust`, Edgar Markov) won via `AllOpponentsLost`, 18 turns, life delta 15.
+- GUI-independence proof: POM/source/classpath tests + real CLI `-Xlog:class+load` run (4,644 classes loaded; 0 matches for `forge.gui`/`forge.model`/`FModel`/`GuiBase`/`GuiDesktop`/`ForgeConstants`/`GamePlayerUtil`/Swing/AWT/FX/LWJGL).
+- Broader source-audit findings remain in `docs/MILESTONE-0.5-STATUS.md` and the task records. Not yet proven: four-player Commander, worker concurrency/recovery, performance/memory, resource versioning/update compatibility, telemetry, controller seam, browser service. Do not treat this proof as broad extraction approval.
 
 ## Current M0.5 work queue
 
@@ -53,39 +50,49 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 
 ## Latest session handoff
 
-**Date:** 2026-12-23  
-**Agent:** ChatGPT source-audit and task-definition session  
-**Branch updated:** `develop`  
-**Code changes:** None  
-**Runtime tests:** None  
-**Task records:** M0.5.1 through M0.5.8 created under `docs/issues/`.
+**Date:** 2026-12-27  
+**Agent:** Local coding agent  
+**Task(s):** M0.5.1, M0.5.3, M0.5.4, M0.5.5 (minimal headless worker proof); evidence comments for #26/#27/#32  
+**Branch:** `feat/m05-headless-worker-module` (from `origin/develop` `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`)  
+**Commit:** `bc0ca2c66db0d304a4f16c9dae0bd099960b5876` (implementation + docs in follow-up commit; PR to `develop` opened, not merged)  
+**Working tree:** clean after follow-up documentation commit
 
 ### Findings
-Source-level findings are summarized in `docs/MILESTONE-0.5-STATUS.md`. GitHub Issues are disabled, so Markdown task records are the canonical tickets until the repository owner enables Issues.
+- Two-player AI-vs-AI Commander can run headlessly through `forge-ai`/`forge-game`/`forge-core` with direct `LobbyPlayerAi` seats and `Match` without `FModel`, `GuiBase`, `GuiDesktop`, `ForgeConstants`, `GamePlayerUtil`, Swing, or AWT.
+- Headless deck resolution requires `ImageKeys.initializeDirs(...)` because `ImageKeys.CACHE_CARD_PICS_SUBDIR` is normally initialized by `FModel`; all image dirs are pointed at an empty temp path in Goldforge-owned `HeadlessBootstrap`, so card images/audio/network are not used and no Forge source change was needed.
+- Forge prints bootstrap/deck diagnostics to `System.out`; CLI capture is required to keep stdout a single JSON document.
+- `forge-gui/res` remains the authoritative resource tree read as data; no resources were moved/modified and `forge-gui` was not removed.
 
 ### Implemented
-- Added `AGENTS.md` with shared local/remote coding-agent rules.
-- Added this cross-agent handoff.
-- Added `docs/WORK-LOG.md`.
-- Added `docs/MILESTONE-0.5-STATUS.md`.
-- Added `docs/MILESTONE-0.5-BACKLOG.md` and eight task records under `docs/issues/`.
+- New additive module `forge-worker` (root `pom.xml` adds `<module>forge-worker</module>` after `forge-ai`): `HeadlessBootstrap`, `ResourceManifest`/`ManifestReport`, `DeckValidator`, `HeadlessWorker`, `ForgeGameRunner`, `WorkerRequest`/`WorkerResult`/`GameRunReport`/`WorkerStatus`, `RequestParser`, `GoldforgeWorkerCli`, JSON serializer, engine revision handling; 7 TestNG test classes (42 tests).
+- Documentation: `forge-worker/README.md` (CLI input/output/exit codes, bootstrap order, required/optional manifest, Forge API dependency/risk/contract-test table, GUI evidence, proof results, limitations); updated `docs/issues/M0.5.1-headless-baseline.md`, `M0.5.3-isolated-workers.md`, `M0.5.4-resource-inventory.md`, `M0.5.5-engine-adapter.md`, `docs/MILESTONE-0.5-STATUS.md`, `docs/WORK-LOG.md`, and this handoff.
 
 ### Tests run
-No Maven build, unit tests, headless games, hardware benchmark, or concurrency tests were run. This session inspected source through GitHub only.
+- Command: `mvn -o -pl forge-worker -am clean test "-Dtest=goldforge.worker.*Test" -Dsurefire.failIfNoSpecifiedTests=false`
+- Environment: Windows 11 (10.0, amd64), BellSoft LibericaJDK 17.0.21.1, Apache Maven 3.9.16, offline `-o`.
+- Result: `Tests run: 42, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (clean reactor built parent/core/game/ai/worker; suite 31.33 s). A pre-clean run also passed 42/42.
+- Real CLI proof in two fresh JVMs (`-Djava.awt.headless=true -Dgoldforge.engineRevision=fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`): both `COMPLETED`/exit 0; seed 1001; Commander, 2 players, 40 starting life, London; profiles Default/Hard; decks `Adaptive Enchantment [C18] [2018].dck` (SHA-256 `a7553f18cf544a6440d67ce8698d9283566463533b33f838a4ce8d5d60b1821b`, Estrid, 99+1) and `Vampiric Bloodlust [C17] [2017].dck` (SHA-256 `58357e4fab627cfbf001f0a3b694a810dfe6d4a8768f8aba123384e20b723061`, Edgar Markov, 99+1); player 2 won via `AllOpponentsLost`, 18 turns, life delta 15, player 1 lost at 0 life. Run 1 total 22,334 ms (bootstrap 8,269 / game 13,128); run 2 total 22,646 ms (bootstrap 8,445 / game 13,143). JSON equal after removing `job_id` and durations; run 2 stdout was one JSON line with empty stderr.
+- Same-JVM rerun test: identical non-timing fields; only `job_id`, `game.play_duration_ms` (12790 vs 4825 ms), `duration_ms` (13316 vs 4850 ms) differed.
+- GUI runtime evidence: `-Xlog:class+load` on real CLI run recorded 4,644 loaded classes with 0 matches for `forge.gui`, `forge.model`, `FModel`, `GuiBase`, `GuiDesktop`, `ForgeConstants`, `GamePlayerUtil`, `javax.swing`, `java.awt`, `sun.awt`, `javafx`, `java.applet`, `javax.imageio`, `javax.sound`, `org.lwjgl`.
+- Not run: four-player Commander, concurrency/worker-pool benchmark, memory/throughput comparison vs `SimulateMatch`, OS-level process-kill recovery, real-game draw/timeout observation. Genuine draw classification was covered by a synthetic runner test; timeout/cancellation by injected blocking runners.
 
 ### Remaining
-Start M0.5.1 on the user's local development machine. Record the exact environment, build, deck fixtures, seeds, commands, outputs, and limitations.
+- Owner review of PR to `develop` (do not merge without approval).
+- Four-player baseline/performance benchmark (M0.5.2) and deeper isolated-worker/concurrency/recovery proof (M0.5.3), versioned resource/update compatibility proposal (M0.5.4), broader engine-neutral adapter/four-player acceptance (M0.5.5), then telemetry/controller/browser workstreams.
+- Broader #26/#32 architecture audits and extraction decisions remain open; do not claim full M0.5 completion.
 
 ### Blockers and risks
-- GitHub Issues are disabled at repository level; enable them in repository Settings if native issue tracking is desired.
-- Local runtime validation is required; source inspection cannot establish throughput or hardware needs.
-- Do not treat the 120-second per-game timeout as a runtime estimate.
+- No implementation blocker observed for the two-player proof.
+- Upstream Forge API drift risk is concentrated in bootstrap/static initialization (`ImageKeys.initializeDirs`, `StaticData` 12-arg constructor, AI static list hooks) and is mapped with contract tests in `forge-worker/README.md`.
+- Classpath runs without `-Dgoldforge.engineRevision` fall back to `BuildInfo` version `GIT`; packaging/proofs should pass the explicit revision property.
+- Engine stdout diagnostics must remain captured by the CLI to avoid JSON corruption.
+- Process-level timeout/cancellation/crash behavior of a full game JVM is not yet proven; current timeout/cancel tests use injected runners.
 
-### Safeguards
-No application code, runtime configuration, dependencies, or Forge resources were changed. No performance figures were invented. Do not begin broad resource extraction or parallelization before a minimal proof and regression tests.
+### Safeguards / deliberately not changed
+No Forge source (`forge-core`, `forge-game`, `forge-ai`, `forge-gui`) or `forge-gui/res` changes; no dependency removals; no four-player, pool, concurrency, telemetry, persistence, UI, performance tuning, or licensing/dependency changes; no merging of any PR. Existing experimental branches/PRs #6, #8, #33 were not reused or modified.
 
 ### Next action
-Have the local coding agent read `AGENTS.md`, `docs/AGENT-HANDOFF.md`, the backlog index, and M0.5.1. Run only the baseline scope first, then commit/push a focused branch and update the handoff.
+Review PR from `feat/m05-headless-worker-module` to `develop` and decide acceptance/next scoped task. Keep the feature branch unreleased until owner approval; any follow-up should start from latest `develop` with a focused branch.
 
 ## Handoff template
 
