@@ -43,7 +43,9 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 **Agent:** Local coding agent  
 **Branch:** `feat/m05-headless-worker-module` (from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`)  
 **Implementation commit:** `bc0ca2c66db0d304a4f16c9dae0bd099960b5876`  
-**Tasks:** M0.5.1, M0.5.3, M0.5.4, M0.5.5; GitHub #26/#27/#32 (narrow evidence only; not closed)  
+**Documentation commit:** `2687906a56a3a0f747c620266a4f86c3f82ea235`  
+**Pull request:** https://github.com/cody15johnson/Goldforge/pull/34 (base `develop`; not merged)  
+**Tasks:** M0.5.1, M0.5.3, M0.5.4, M0.5.5; GitHub #26 ([comment](https://github.com/cody15johnson/Goldforge/issues/26#issuecomment-8139994643)), #27 ([comment](https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8139995005)), #32 ([comment](https://github.com/cody15johnson/Goldforge/issues/32#issuecomment-8139995347)) (narrow evidence only; not closed)  
 **Code changes:** New `forge-worker` module and root `pom.xml` `<module>forge-worker</module>`; no Forge source or `forge-gui/res` changes.  
 **Runtime validation:** Performed locally (Windows 11, LibericaJDK 17.0.21.1, Maven 3.9.16, offline).
 

@@ -6,9 +6,12 @@
 ## Latest runtime checkpoint (2026-12-27)
 
 A narrow, additive Goldforge-owned module `forge-worker` was implemented on the feature branch
-`feat/m05-headless-worker-module` (implementation commit `bc0ca2c66db...`, branched from
-`origin/develop` at `fa3a4c4c220...`). Evidence and the full contract/API map are in
-`forge-worker/README.md` and task records `M0.5.1`, `M0.5.3`, `M0.5.4`, `M0.5.5`.
+`feat/m05-headless-worker-module` (implementation commit `bc0ca2c66db...`, documentation commit
+`2687906a56a...`, branched from `origin/develop` at `fa3a4c4c220...`). The work is open for
+review in PR #34 (https://github.com/cody15johnson/Goldforge/pull/34, base `develop`, not merged).
+Narrow evidence comments were posted to #26/#27/#32; none of those issues is closed by this proof.
+Evidence and the full contract/API map are in `forge-worker/README.md` and task records `M0.5.1`,
+`M0.5.3`, `M0.5.4`, `M0.5.5`.
 
 - **Build/tests actually run (local):** `mvn -o -pl forge-worker -am clean test "-Dtest=goldforge.worker.*Test" -Dsurefire.failIfNoSpecifiedTests=false` on Windows 11, JDK 17.0.21.1, Maven 3.9.16 -> 42 tests, 0 failures/errors/skips, `BUILD SUCCESS`.
 - **Two-player Commander proof:** two separate headless CLI JVM runs with seed `1001`, profiles `Default`/`Hard`, decks `Adaptive Enchantment [C18] [2018].dck` and `Vampiric Bloodlust [C17] [2017].dck` completed with `COMPLETED`/exit 0, 40 starting life, player 2 winner via `AllOpponentsLost`, 18 turns, life delta 15. Non-timing JSON was identical across runs; only `job_id` and durations differed.

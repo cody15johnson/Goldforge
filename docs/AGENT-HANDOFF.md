@@ -29,7 +29,8 @@ GitHub Issues are enabled in this repository (HTTP 410 from the earlier disabled
 
 ## Latest verified checkpoint
 
-- Minimal additive `forge-worker` module implemented on `feat/m05-headless-worker-module` from `origin/develop` (`fa3a4c4c220...`); implementation commit `bc0ca2c66db0d304a4f16c9dae0bd099960b5876`.
+- Minimal additive `forge-worker` module implemented on `feat/m05-headless-worker-module` from `origin/develop` (`fa3a4c4c220...`); implementation commit `bc0ca2c66db0d304a4f16c9dae0bd099960b5876`, documentation commit `2687906a56a3a0f747c620266a4f86c3f82ea235`; PR https://github.com/cody15johnson/Goldforge/pull/34 open against `develop` (not merged).
+- GitHub issue evidence comments posted: #26 https://github.com/cody15johnson/Goldforge/issues/26#issuecomment-8139994643, #27 https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8139995005, #32 https://github.com/cody15johnson/Goldforge/issues/32#issuecomment-8139995347; none of #26/#27/#32 is closed by this narrow proof.
 - `forge-worker` depends only on `forge-ai` (transitively `forge-game`/`forge-core`) + TestNG test scope; no `forge-gui*` on runtime/test classpath and no Forge source or `forge-gui/res` changes.
 - Goldforge-owned resource manifest (9 required / 6 optional), GUI-free `HeadlessBootstrap`, deck validation, seeded single-thread worker with timeout/cancellation/failure classification, direct `LobbyPlayerAi`/`Match` Commander execution, structured `goldforge.worker.result.v1` JSON, and single-request CLI are documented in `forge-worker/README.md`.
 - Local clean reactor test run: 42 tests passed, 0 failures/errors/skips (`mvn -o -pl forge-worker -am clean test ...`); real two-player Commander proof (seed 1001, Default/Hard, 40 life) completed twice in separate JVMs with identical non-timing JSON: player 2 (`Vampiric Bloodlust`, Edgar Markov) won via `AllOpponentsLost`, 18 turns, life delta 15.
@@ -54,8 +55,8 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 **Agent:** Local coding agent  
 **Task(s):** M0.5.1, M0.5.3, M0.5.4, M0.5.5 (minimal headless worker proof); evidence comments for #26/#27/#32  
 **Branch:** `feat/m05-headless-worker-module` (from `origin/develop` `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`)  
-**Commit:** `bc0ca2c66db0d304a4f16c9dae0bd099960b5876` (implementation + docs in follow-up commit; PR to `develop` opened, not merged)  
-**Working tree:** clean after follow-up documentation commit
+**Commit:** `bc0ca2c66db0d304a4f16c9dae0bd099960b5876` (implementation), `2687906a56a3a0f747c620266a4f86c3f82ea235` (proof docs), plus follow-up documentation link commit; PR #34 https://github.com/cody15johnson/Goldforge/pull/34 open against `develop`, not merged  
+**Working tree:** clean after the follow-up documentation link commit (verify with `git status`)
 
 ### Findings
 - Two-player AI-vs-AI Commander can run headlessly through `forge-ai`/`forge-game`/`forge-core` with direct `LobbyPlayerAi` seats and `Match` without `FModel`, `GuiBase`, `GuiDesktop`, `ForgeConstants`, `GamePlayerUtil`, Swing, or AWT.
@@ -77,7 +78,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 - Not run: four-player Commander, concurrency/worker-pool benchmark, memory/throughput comparison vs `SimulateMatch`, OS-level process-kill recovery, real-game draw/timeout observation. Genuine draw classification was covered by a synthetic runner test; timeout/cancellation by injected blocking runners.
 
 ### Remaining
-- Owner review of PR to `develop` (do not merge without approval).
+- Owner review of PR #34 to `develop` (do not merge without approval).
 - Four-player baseline/performance benchmark (M0.5.2) and deeper isolated-worker/concurrency/recovery proof (M0.5.3), versioned resource/update compatibility proposal (M0.5.4), broader engine-neutral adapter/four-player acceptance (M0.5.5), then telemetry/controller/browser workstreams.
 - Broader #26/#32 architecture audits and extraction decisions remain open; do not claim full M0.5 completion.
 
@@ -92,7 +93,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 No Forge source (`forge-core`, `forge-game`, `forge-ai`, `forge-gui`) or `forge-gui/res` changes; no dependency removals; no four-player, pool, concurrency, telemetry, persistence, UI, performance tuning, or licensing/dependency changes; no merging of any PR. Existing experimental branches/PRs #6, #8, #33 were not reused or modified.
 
 ### Next action
-Review PR from `feat/m05-headless-worker-module` to `develop` and decide acceptance/next scoped task. Keep the feature branch unreleased until owner approval; any follow-up should start from latest `develop` with a focused branch.
+Review PR #34 (https://github.com/cody15johnson/Goldforge/pull/34) from `feat/m05-headless-worker-module` to `develop` and decide acceptance/next scoped task. GitHub #26/#27/#32 evidence comments are posted. Keep the feature branch unmerged until owner approval; any follow-up should start from latest `develop` with a focused branch.
 
 ## Handoff template
 
