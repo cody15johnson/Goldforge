@@ -237,4 +237,91 @@ public class CliTest {
             assertEquals(e.category(), "unknown-option");
         }
     }
+
+    @Test
+    public void duplicateValueOptionsAreRejectedAtParserAndCliBoundaries() {
+        assertDuplicateRejected(withArgs(baseArgs("duplicate-deck1"), "--deck1",
+                TestFixtures.DECK1.toString()), "deck1", 2);
+        assertDuplicateRejected(withArgs(baseArgs("duplicate-profile2"), "--profile2",
+                "Hard"), "profile2", 2);
+        assertDuplicateRejected(withArgs(baseArgs("duplicate-seed"), "--seed", "99"),
+                "seed", 2);
+        assertDuplicateRejected(withArgs(baseArgs("duplicate-mixed-seed"), "--seed=42"),
+                "seed", 2);
+        assertDuplicateRejected(withArgs(baseArgs("duplicate-timeout"),
+                "--timeout-ms", "1000", "--timeout-ms", "2000"), "timeout-ms", 2);
+        assertDuplicateRejected(withArgs(baseArgs("duplicate-mulligan"),
+                "--mulligan", "London", "--mulligan", "Paris"), "mulligan", 2);
+    }
+
+    private static void assertDuplicateRejected(final String[] args, final String option,
+                                                 final int expectedPlayerCount) {
+        try {
+            RequestParser.parse(args);
+            fail("expected duplicate option --" + option + " to be rejected");
+        } catch (final InvalidInputException e) {
+            assertEquals(e.category(), "invalid-argument");
+            assertTrue(e.getMessage().contains("duplicate option: --" + option), e.getMessage());
+        }
+        final String stdout = invalidCliOutput(args, "invalid-argument");
+        assertTrue(stdout.contains("\"player_count\":" + expectedPlayerCount), stdout);
+        assertTrue(stdout.contains("duplicate option: --" + option), stdout);
+    }
+
+    @Test
+    public void invalidTwoPlayerInputReportsTwoPlayerMetadata() {
+        final String stdout = invalidCliOutput(withArgs(baseArgs("bad-two-player-seed"),
+                "--seed", "not-a-number"), "invalid-argument");
+
+        assertTrue(stdout.contains("\"player_count\":2"), stdout);
+        assertTrue(stdout.contains(
+                "\"ai_profiles\":{\"player1\":null,\"player2\":null}"), stdout);
+        assertTrue(stdout.contains("\"decks\":{\"deck1\":null,\"deck2\":null}"), stdout);
+        assertFalse(stdout.contains("\"player3\""), stdout);
+        assertFalse(stdout.contains("\"player4\""), stdout);
+        assertFalse(stdout.contains("\"deck3\""), stdout);
+        assertFalse(stdout.contains("\"deck4\""), stdout);
+    }
+
+    @Test
+    public void ambiguousCliInputReportsUnknownPlayerCount() {
+        final String stdout = invalidCliOutput(new String[] {"--job-id", "only"},
+                "missing-argument");
+        assertTrue(stdout.contains("\"player_count\":null"), stdout);
+        assertFalse(stdout.contains("\"player3\""), stdout);
+        assertFalse(stdout.contains("\"player4\""), stdout);
+        assertFalse(stdout.contains("\"deck3\""), stdout);
+        assertFalse(stdout.contains("\"deck4\""), stdout);
+
+        final String incompleteSeats = invalidCliOutput(new String[] {
+                "--deck1", TestFixtures.DECK1.toString(),
+                "--profile1", "Default"
+        }, "missing-argument");
+        assertTrue(incompleteSeats.contains("\"player_count\":null"), incompleteSeats);
+    }
+
+    private static String invalidCliOutput(final String[] args, final String expectedCategory) {
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        final ByteArrayOutputStream err = new ByteArrayOutputStream();
+        final int exit = GoldforgeWorkerCli.run(args,
+                new PrintStream(out, true, StandardCharsets.UTF_8),
+                new PrintStream(err, true, StandardCharsets.UTF_8),
+                TestFixtures.workerWithoutBootstrap());
+
+        assertEquals(exit, WorkerStatus.INVALID_INPUT.exitCode());
+        assertEquals(err.size(), 0);
+        final String stdout = out.toString(StandardCharsets.UTF_8).trim();
+        assertEquals(stdout.lines().count(), 1L, stdout);
+        assertTrue(stdout.contains("\"status\":\"INVALID_INPUT\""), stdout);
+        assertTrue(stdout.contains("\"category\":\"" + expectedCategory + "\""), stdout);
+        assertTrue(stdout.contains("\"game\":null"), stdout);
+        return stdout;
+    }
+
+    private static String[] withArgs(final String[] base, final String... extra) {
+        final String[] combined = new String[base.length + extra.length];
+        System.arraycopy(base, 0, combined, 0, base.length);
+        System.arraycopy(extra, 0, combined, base.length, extra.length);
+        return combined;
+    }
 }

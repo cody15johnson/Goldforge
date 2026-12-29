@@ -38,7 +38,8 @@ public final class GoldforgeWorkerCli {
         try {
             parsed = RequestParser.parse(args);
         } catch (final InvalidInputException e) {
-            final WorkerResult failure = WorkerResult.cliInputFailure(e.category(), e.getMessage());
+            final WorkerResult failure = WorkerResult.cliInputFailure(e.category(), e.getMessage(),
+                    RequestParser.inferPlayerCount(args));
             out.println(failure.toJson());
             return failure.exitCode();
         }

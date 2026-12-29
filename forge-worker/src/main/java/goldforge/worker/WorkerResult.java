@@ -36,7 +36,7 @@ public final class WorkerResult {
     private final String terminationReason;
     private final ErrorInfo error;
     private final String gameType;
-    private final int playerCount;
+    private final Integer playerCount;
     private final String mulligan;
     private final Long timeoutMs;
     private final List<String> profiles;
@@ -50,7 +50,7 @@ public final class WorkerResult {
 
     private WorkerResult(final String jobId, final Long seed, final WorkerStatus status,
                          final String terminationReason, final ErrorInfo error, final String gameType,
-                         final int playerCount, final String mulligan, final Long timeoutMs,
+                         final Integer playerCount, final String mulligan, final Long timeoutMs,
                          final List<String> profiles, final List<DeckSummary> decks,
                          final ManifestReport resources, final BootstrapInfo bootstrap,
                          final GameRunReport game, final long durationMs) {
@@ -98,11 +98,13 @@ public final class WorkerResult {
                 resources, bootstrap, null, durationMs);
     }
 
-    static WorkerResult cliInputFailure(final String category, final String message) {
+    static WorkerResult cliInputFailure(final String category, final String message,
+                                        final Integer playerCount) {
         final ErrorInfo error = new ErrorInfo(category, message, null);
+        final int seatCount = playerCount == null ? 0 : playerCount;
         return new WorkerResult(null, null, WorkerStatus.INVALID_INPUT, reasonFor(WorkerStatus.INVALID_INPUT),
-                error, WorkerRequest.GAME_TYPE, 2, null, null, nullList(2), nullList(2),
-                null, null, null, 0L);
+                error, WorkerRequest.GAME_TYPE, playerCount, null, null,
+                nullList(seatCount), nullList(seatCount), null, null, null, 0L);
     }
 
     static List<DeckSummary> pathOnlyDecks(final WorkerRequest request) {
@@ -157,7 +159,7 @@ public final class WorkerResult {
         return gameType;
     }
 
-    public int playerCount() {
+    public Integer playerCount() {
         return playerCount;
     }
 
@@ -262,7 +264,7 @@ public final class WorkerResult {
         final Map<String, Object> profileMap = new LinkedHashMap<>();
         profileMap.put("player1", profile1());
         profileMap.put("player2", profile2());
-        if (playerCount == 4) {
+        if (Integer.valueOf(4).equals(playerCount)) {
             profileMap.put("player3", profile3());
             profileMap.put("player4", profile4());
         }
@@ -271,7 +273,7 @@ public final class WorkerResult {
         final Map<String, Object> deckMap = new LinkedHashMap<>();
         deckMap.put("deck1", deck1() == null ? null : deck1().toJsonMap());
         deckMap.put("deck2", deck2() == null ? null : deck2().toJsonMap());
-        if (playerCount == 4) {
+        if (Integer.valueOf(4).equals(playerCount)) {
             deckMap.put("deck3", deck3() == null ? null : deck3().toJsonMap());
             deckMap.put("deck4", deck4() == null ? null : deck4().toJsonMap());
         }

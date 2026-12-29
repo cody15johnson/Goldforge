@@ -5,8 +5,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Parses the single-request CLI arguments for the headless worker.
@@ -16,6 +18,10 @@ final class RequestParser {
     }
 
     private static final String[] FOUR_PLAYER_OPTIONS = {"deck3", "profile3", "deck4", "profile4"};
+
+    private static final String[] TWO_PLAYER_SEAT_OPTIONS = {
+            "deck1", "deck2", "profile1", "profile2"
+    };
 
     private static final String[] VALUE_OPTIONS = {
             "job-id", "resources", "deck1", "deck2", "profile1", "profile2",
@@ -71,6 +77,10 @@ final class RequestParser {
                 }
                 value = args[++i];
             }
+            if (values.containsKey(key)) {
+                throw new InvalidInputException("invalid-argument",
+                        "duplicate option: --" + key);
+            }
             values.put(key, value);
         }
 
@@ -113,6 +123,40 @@ final class RequestParser {
             }
         }
         return false;
+    }
+
+    static Integer inferPlayerCount(final String[] args) {
+        if (args == null) {
+            return null;
+        }
+        final Set<String> seen = new HashSet<>();
+        for (int i = 0; i < args.length; i++) {
+            final String arg = args[i];
+            if (arg == null || !arg.startsWith("--")) {
+                continue;
+            }
+            final String body = arg.substring(2);
+            final int eq = body.indexOf('=');
+            final String key = eq >= 0 ? body.substring(0, eq) : body;
+            if (!isValueOption(key)) {
+                continue;
+            }
+            seen.add(key);
+            if (eq < 0 && i + 1 < args.length) {
+                i++;
+            }
+        }
+        for (final String option : FOUR_PLAYER_OPTIONS) {
+            if (seen.contains(option)) {
+                return 4;
+            }
+        }
+        for (final String option : TWO_PLAYER_SEAT_OPTIONS) {
+            if (!seen.contains(option)) {
+                return null;
+            }
+        }
+        return 2;
     }
 
     private static String requiredFourPlayer(final Map<String, String> values, final String key) {

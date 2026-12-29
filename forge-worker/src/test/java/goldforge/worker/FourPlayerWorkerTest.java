@@ -195,6 +195,37 @@ public class FourPlayerWorkerTest {
     }
 
     @Test
+    public void cliRejectsDuplicateFourPlayerValueOptions() {
+        assertCliRejected(withArgs(baseFourPlayerArgs("duplicate-deck3"),
+                        "--deck3", TestFixtures.FOUR_DECK3.toString(),
+                        "--deck3", TestFixtures.FOUR_DECK3.toString()),
+                "invalid-argument", "duplicate option: --deck3", "\"player_count\":4",
+                "\"player3\":null", "\"player4\":null", "\"deck3\":null", "\"deck4\":null");
+        assertCliRejected(withArgs(baseFourPlayerArgs("duplicate-profile4"),
+                        "--deck3", TestFixtures.FOUR_DECK3.toString(),
+                        "--profile3", "Default",
+                        "--deck4", TestFixtures.FOUR_DECK4.toString(),
+                        "--profile4", "Default",
+                        "--profile4", "Hard"),
+                "invalid-argument", "duplicate option: --profile4", "\"player_count\":4");
+    }
+
+    @Test
+    public void malformedFourPlayerCliInputReportsFourPlayerMetadata() {
+        assertCliRejected(withArgs(baseFourPlayerArgs("incomplete-four-player"),
+                        "--deck3", TestFixtures.FOUR_DECK3.toString()),
+                "missing-argument", "\"player_count\":4", "\"player3\":null",
+                "\"player4\":null", "\"deck3\":null", "\"deck4\":null");
+        assertCliRejected(withArgs(baseFourPlayerArgs("invalid-timeout-four-player"),
+                        "--deck3", TestFixtures.FOUR_DECK3.toString(),
+                        "--profile3", "Default",
+                        "--deck4", TestFixtures.FOUR_DECK4.toString(),
+                        "--profile4", "Default",
+                        "--timeout-ms", "0"),
+                "invalid-argument", "\"player_count\":4");
+    }
+
+    @Test
     public void cliFourPlayerRequestEmitsFourSeatJson() {
         final AtomicInteger observedDecks = new AtomicInteger();
         final GameRunReport report = new GameRunReport("WIN", 3, FOUR_NAMES.get(2), false,
