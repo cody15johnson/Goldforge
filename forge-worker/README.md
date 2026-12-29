@@ -6,6 +6,7 @@ structured JSON result.
 
 This module is an additive M0.5 proof. It does not implement four-player pods, a worker pool,
 concurrency, retries, persistence, a web API, UI integration, telemetry, or performance tuning.
+Each worker instance handles exactly one job; separate worker JVMs are the isolation boundary.
 No Forge source under `forge-core`, `forge-game`, `forge-ai`, or `forge-gui` was modified.
 
 ## Module and build
@@ -68,7 +69,7 @@ All inputs are explicit; the worker never invents a seed or AI profile.
 | `--deck2 FILE` | yes | Player 2 Commander deck file (`.dck`). |
 | `--profile2 NAME` | yes | Player 2 AI profile file name without `.ai` (for example `Hard`). |
 | `--seed LONG` | yes | Explicit 64-bit seed installed on the worker thread's `MyRandom` stream before bootstrap, deck resolution, or game execution. |
-| `--timeout-ms N` | no | Whole-job timeout in milliseconds; default `300000`; must be greater than zero. |
+| `--timeout-ms N` | no | End-to-end job deadline in milliseconds; default `300000`; must be greater than zero. One deadline covers manifest validation, deck reading/hashing/parsing, bootstrap, deck resolution/legality, match execution, and result construction where practical. |
 | `--mulligan RULE` | no | `Original`, `Paris`, `Vancouver`, `London`, or `Houston`; default `London`. |
 | `--output FILE` | no | Write the JSON result to `FILE` (parent directories created); otherwise write to stdout. |
 | `--verbose` | no | Forward captured Forge engine `System.out`/`System.err` diagnostics to stderr. |
@@ -112,19 +113,47 @@ Top-level fields include:
 | `INVALID_INPUT` | 2 | CLI/request error, missing/malformed/illegal Commander deck, or unknown AI profile. |
 | `INIT_FAILURE` | 3 | Missing required resources, invalid engine resource data, or bootstrap failure. |
 | `EXECUTION_FAILURE` | 4 | Unexpected deck-processing, game-execution, or output-write failure. |
-| `TIMEOUT` | 5 | Whole-job timeout expired. Never reported as completed; the game result is null. |
+| `TIMEOUT` | 5 | End-to-end job deadline expired. Never reported as completed; the game result is null. |
 | `CANCELLED` | 6 | Caller thread interrupted/cancelled while awaiting the job. Never reported as completed. |
 
-Timeout and cancellation interrupt the worker thread (`Future.cancel(true)`) and return a
-structured failure result. They are distinct from initialization failures and from genuine
-game-over results. Game draws (when Forge reports a draw) map to `COMPLETED` with
-`classification=DRAW`; `TIMEOUT` is not a draw classification.
+### End-to-end timeout, cancellation, and single-job semantics
+
+- **One end-to-end deadline:** `--timeout-ms` starts when `HeadlessWorker.execute` begins and
+  covers resource manifest validation, reading/hashing/parsing both decks, bootstrap, AI profile
+  validation, deck resolution/legality, game execution, and result construction where practical.
+  Expired jobs stop before starting the next expensive stage (`TIMEOUT`, exit 5, `error.category =
+  timeout`, `game = null`). Stages that have already started are not forcibly aborted mid-call;
+  the worker checks the deadline as they return and classifies the job as `TIMEOUT` if the
+  deadline has passed.
+- **Cooperative cancellation is best-effort:** on deadline expiry or caller interruption, the
+  worker stops waiting and requests interruption of the worker thread with `Future.cancel(true)`
+  (and `shutdownNow()` on its executor). That interruption is cooperative: Forge game execution
+  and other engine calls are not guaranteed to observe it or stop promptly, so a running Forge
+  game is not guaranteed to terminate on `Future.cancel(true)`.
+- **Parent-process responsibility:** because cooperative cancellation cannot forcibly stop an
+  unresponsive in-JVM worker, the parent process owns the hard deadline. If a worker JVM does not
+  exit after a timeout/cancellation or exceeds the parent's wall-clock budget, the parent must
+  terminate that worker JVM and start a fresh JVM for another job. Process-kill/reaping/recovery
+  supervision is not implemented in this module yet and remains follow-up work.
+- **One job per worker JVM:** a `HeadlessWorker` instance is single-use. Forge bootstrap, deck
+  resolution, and gameplay depend on process-global static state that is not reset. A second
+  `execute` call on the same instance, whether sequential or concurrent with the first, is
+  rejected immediately with `EXECUTION_FAILURE` (exit 4), `error.category =
+  worker-reuse-rejected`, `duration_ms = 0`, and no resources/bootstrap/game result; the rejected
+  call does not disturb the first job. Use a separate worker JVM for each job. Concurrent jobs in
+  one JVM and worker pools are not supported.
+- **CLI process:** one CLI invocation handles one request and exits; it does not serve multiple
+  jobs or reset Forge state.
+
+Timeout and cancellation are distinct from initialization failures and from genuine game-over
+results. Game draws (when Forge reports a draw) map to `COMPLETED` with `classification=DRAW`;
+`TIMEOUT` is not a draw classification.
 
 Error categories observed in tests include `deck-missing`, `deck-unreadable`, `deck-malformed`,
 `deck-unknown-card`, `deck-illegal`, `deck-format-violation`, `unknown-profile`, `invalid-argument`,
 `invalid-mulligan`, `unknown-option`, `missing-argument`, `missing-resource`, `bootstrap-error`,
-`timeout`, `cancelled`, `game-execution-error`, `deck-processing-error`, `output-write-failure`,
-and `worker-error`.
+`timeout`, `cancelled`, `game-execution-error`, `deck-processing-error`, `worker-reuse-rejected`,
+`output-write-failure`, and `worker-error`.
 
 ## Headless bootstrap sequence
 
@@ -156,12 +185,18 @@ desktop/GUI class. Order:
 11. Record warnings for any missing optional resources and return `BootstrapContext`; temporary
     bootstrap directories are deleted in `finally`.
 
-`HeadlessWorker` then validates both AI profile names, resolves/validates both Commander decks
-against Forge's `DeckFormat.Commander` and the loaded Commander format, creates two direct
-`LobbyPlayerAi` seats with explicit profiles, builds `GameRules(GameType.Commander)` with one
-game per match, no AI sideboarding/ante, and `RegisteredPlayer.forCommander(deck)` (asserting
-40 starting life), then runs `new Match(...)`, `match.createGame()`, and `match.startGame(game)`
-synchronously to a terminal `GameOutcome`.
+`HeadlessWorker` runs the whole preparation and execution sequence in one seeded worker thread
+under the single end-to-end deadline: manifest validation, deck reading, bootstrap, profile and
+deck resolution/validation, and gameplay. Deck structural parsing reads each deck file once,
+hashes those exact bytes with SHA-256, and parses those same bytes through Forge's UTF-8
+`FileUtil.readAllLines(Reader)` and `FileSection.parseSections(List<String>)` path, so the
+recorded hash and parsed deck content cannot come from different reads. For gameplay it validates
+both AI profile names, resolves/validates both Commander decks against Forge's
+`DeckFormat.Commander` and the loaded Commander format, creates two direct `LobbyPlayerAi` seats
+with explicit profiles, builds `GameRules(GameType.Commander)` with one game per match, no AI
+sideboarding/ante, and `RegisteredPlayer.forCommander(deck)` (asserting 40 starting life), then
+runs `new Match(...)`, `match.createGame()`, and `match.startGame(game)` synchronously to a
+terminal `GameOutcome`.
 
 ## Resource manifest
 
@@ -211,7 +246,7 @@ contract tests that will fail if behavior/signatures drift.
 | `forge.CardStorageReader(String, ProgressObserver, boolean)` | Load card scripts and token scripts from resource dirs. | Public; reader behavior internal | No | Low-medium: constructor/load semantics. Covered by every real bootstrap/game. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles`, `HeadlessGameExecutionTest.runsCompleteTwoPlayerCommanderGameWithStructuredResult` |
 | `forge.game.GameFormat.Collection`, `GameFormat.Reader`, `getFormat`, `getFilterRules`, `getDeckConformanceProblem` | Load format definitions, require Commander, install format predicates, validate Commander legality. | Public; format loading internals | No | Medium: format file layout/metadata or predicate APIs can change. Manifest requires `formats/` and `formats/Casual/Commander.txt`; conformance tests cover legality. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles`, `DeckValidationTest.validCommanderDecksResolveAndConform`, `DeckValidationTest.*Rejected*` |
 | `forge.util.Lang.createInstance`, `Localizer.initialize`, `CardTranslation.preloadTranslation` | Explicit English localization required before parsing card/format names. | Public static initialization helpers; internal order | No | Low-medium: localization init signature/order. Bootstrap runs all three before data loading. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles` |
-| `forge.card.CardType` / `CardType.Helper.parseTypes`, `CardType.Constant.LOADED`, `forge.game.card.CardUtil.NON_STACKING_LIST`, `forge.util.FileSection.parseSections`, `forge.util.FileUtil.readFile` | Dynamic card types and non-stacking keyword tables; resource list parsing. | Public statics with mutable global state; internal init | No | Medium: global state must be loaded once and shared; `HeadlessBootstrap` checks/sets loaded sentinels. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles`, `HeadlessBootstrapTest.manifestReportsMissingOptionalResourcesWithoutFailing` |
+| `forge.card.CardType` / `CardType.Helper.parseTypes`, `CardType.Constant.LOADED`, `forge.game.card.CardUtil.NON_STACKING_LIST`, `forge.util.FileSection.parseSections`, `forge.util.FileUtil.readAllLines(Reader)` | Dynamic card types and non-stacking keyword tables; resource list parsing; single-read deck line/section parsing from already-hashed bytes. | Public statics with mutable global state; internal init | No | Medium: global state must be loaded once and shared; `HeadlessBootstrap` checks/sets loaded sentinels. `DeckValidationTest.recordedHashMatchesExactlyParsedDeckBytes` guards hash/parsed-byte consistency. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles`, `HeadlessBootstrapTest.manifestReportsMissingOptionalResourcesWithoutFailing`, `DeckValidationTest.recordedHashMatchesExactlyParsedDeckBytes` |
 | `forge.ai.AiProfileUtil.loadAllProfiles`, `getAvailableProfiles`, `setAiSideboardingMode` | Load explicit Forge AI profiles and require explicit selection; disable sideboarding. | Public static; internal AI configuration | No | Medium: profile file naming/loading and sideboarding enum can change. Unknown-profile test verifies available list is surfaced. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles`, `DeckValidationTest.unknownAiProfileIsRejectedAfterBootstrap`, `HeadlessGameExecutionTest.runsCompleteTwoPlayerCommanderGameWithStructuredResult` |
 | `forge.ai.simulation.AiCardLists.configure`, `ComboCatalog.configure`, `forge.card.CardAiHints.setKeptForFlatMc` | Initialize AI static data suppliers normally initialized from GUI/application startup; missing optional lists produce empty lists. | Public static configuration hooks; internal startup responsibility | No | Medium-high: static hook signatures/initialization requirements can drift. Isolated in `configureAiStaticData`; real game exercises interactions. | `HeadlessBootstrapTest.successfulBootstrapLoadsEngineRulesAndProfiles`, `HeadlessGameExecutionTest.runsCompleteTwoPlayerCommanderGameWithStructuredResult` |
 | `forge.deck.DeckSerializer.fromSections`, `forge.deck.Deck`, `forge.deck.CardPool.processCardList`, `DeckSection.smartValueOf`, `forge.deck.DeckFormat.Commander.getDeckConformanceProblem` | Parse `.dck` sections, count cards, validate Commander deck conformance. | Public deck APIs; parser/format internals | No | Medium: `.dck` metadata/section and conformance rules may change. Structural tests run before bootstrap; conformance tests run after. | `DeckValidationTest.validCommanderDecksResolveAndConform`, `DeckValidationTest.*Rejected*`, `DeckValidationTest.*Malformed*` |
@@ -242,9 +277,9 @@ Compile-time and source checks (`GuiIndependenceTest`, `forge-worker/pom.xml`, d
   desktop threads are alive.
 
 Runtime proof (`-Djava.awt.headless=true -Dgoldforge.engineRevision=...` with
-`-Xlog:class+load=info` during a real CLI Commander run):
+`-Xlog:class+load=info` during a real CLI Commander run, repeated after the review corrections):
 
-- 4,644 class-load records were captured for the successful run.
+- 4,616 class-load records were captured for the successful run.
 - 0 loaded-class records matched any of: `forge.gui`, `forge.model`, `FModel`, `GuiBase`,
   `GuiDesktop`, `ForgeConstants`, `GamePlayerUtil`, `javax.swing`, `java.awt`, `sun.awt`,
   `javafx`, `java.applet`, `javax.imageio`, `javax.sound`, `org.lwjgl`.
@@ -266,16 +301,16 @@ Command:
 mvn -o -pl forge-worker -am clean test "-Dtest=goldforge.worker.*Test" -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-Result on 2026-12-27: `Tests run: 42, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`
-(test suite time 31.33 s; all five reactor modules built from `clean`). A pre-clean run of the
-same suite also passed 42 tests.
+Result on 2026-12-28 after the PR review corrections: `Tests run: 47, Failures: 0, Errors: 0,
+Skipped: 0`, `BUILD SUCCESS` (clean reactor build of all five modules; TestNG suite time 41.20 s).
+The test JVM ran with `-Djava.awt.headless=true`.
 
 | Test class | Tests | Coverage |
 |---|---:|---|
 | `HeadlessBootstrapTest` | 7 | Successful bootstrap of engine/rules/profiles/predicates, missing optional manifest reporting, missing required manifest/resource failure, synthetic bootstrap and runtime bootstrap failures -> `INIT_FAILURE`, explicit mulligan rule. |
-| `DeckValidationTest` | 10 | Valid preconstructed Commander decks resolve/conform, missing/empty/malformed decks rejected, unknown/unsupported card, wrong deck size, banned card, off-color card, unknown AI profile, invalid request/mulligan/timeout. Structural failures do not bootstrap/run a game. |
+| `DeckValidationTest` | 11 | Valid preconstructed Commander decks resolve/conform; hash/parsed-content consistency from a single deck byte read; missing/empty/malformed decks rejected; unknown/unsupported card; wrong deck size; banned card; off-color card; unknown AI profile; invalid request/mulligan/timeout. Structural failures do not bootstrap/run a game. |
 | `HeadlessGameExecutionTest` | 5 | Real two-player Commander game via CLI-facing worker API with structured result; deterministic rerun with same seed/fixture; explicit seed changes worker-thread randomness; explicit engine revision property; synthetic genuine-draw report maps to `COMPLETED` + `DRAW`. |
-| `HeadlessWorkerFailureTest` | 5 | Game timeout, bootstrap timeout -> `TIMEOUT` and never `COMPLETED`; caller interruption -> `CANCELLED`; game exception and null game report -> `EXECUTION_FAILURE`. |
+| `HeadlessWorkerFailureTest` | 9 | Game timeout, bootstrap timeout, manifest-validation preparation time and deck-preparation time counting toward the end-to-end deadline -> `TIMEOUT` (exit 5) with no progression to later stages; sequential second execution rejected (`worker-reuse-rejected`); concurrent second invocation rejected without disrupting the first job; caller interruption -> `CANCELLED` (exit 6); game exception and null game report -> `EXECUTION_FAILURE` (exit 4). Timeout/cancellation remain best-effort cooperative interruption. |
 | `CliTest` | 8 | Named/equals options, defaults, `--help`, invalid/missing/unknown options as structured JSON exit 2, stdout single JSON with clean capture, `--output` + `--verbose` forwarding, missing deck contract. |
 | `GuiIndependenceTest` | 5 | No GUI modules on classpath, GUI entry points absent, no forbidden source imports, POM dependency absence, headless/no desktop threads. |
 | `JsonTest` | 2 | JSON escaping and structured serialization. |
@@ -297,19 +332,22 @@ Deck fixtures (upstream, unmodified):
   - SHA-256 `58357e4fab627cfbf001f0a3b694a810dfe6d4a8768f8aba123384e20b723061`
   - 99 main + 1 commander (`Edgar Markov`), 0 sideboard
 
-Invocation (two fresh JVMs, same inputs/seed; run 1 wrote `--output`, run 2 wrote stdout):
+Invocation (two fresh JVMs, same inputs/seed, repeated on 2026-12-28 after the review
+corrections; run 1 wrote `--output`, run 2 wrote stdout with class-load logging enabled):
 
 ```powershell
 java -Djava.awt.headless=true -Dgoldforge.engineRevision=fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633 `
   -cp "<forge-worker, forge-ai, forge-game, forge-core target/classes + runtime jars>" `
   goldforge.worker.GoldforgeWorkerCli `
-  --job-id goldforge-proof-run-1 --resources forge-gui/res `
+  --job-id goldforge-correction-run-1 --resources forge-gui/res `
   --deck1 "forge-gui/res/quest/commanderprecons/Adaptive Enchantment [C18] [2018].dck" --profile1 Default `
   --deck2 "forge-gui/res/quest/commanderprecons/Vampiric Bloodlust [C17] [2017].dck" --profile2 Hard `
-  --seed 1001 --timeout-ms 300000 --output proof2-run-1.json
+  --seed 1001 --timeout-ms 300000 --output proof-correction-run-1.json
 ```
 
-Run 2 was identical without `--output`; stdout was one JSON line and stderr was empty.
+Run 2 was identical without `--output` (job id `goldforge-correction-run-2`) and with
+`-Xlog:class+load=info`; stdout was one JSON line and stderr was empty. Run 1 left stdout and
+stderr empty.
 
 Observed result (both runs):
 
@@ -327,12 +365,12 @@ Observed result (both runs):
   `player_outcomes`:
   - `Ai(1)-Adaptive Enchantment [C18] [2018] has lost because life total reached 0`
   - `Ai(2)-Vampiric Bloodlust [C17] [2017] has won because all opponents have lost`
-- Durations: run 1 `duration_ms=22334` (`bootstrap=8269`, `game=13128`); run 2
-  `duration_ms=22646` (`bootstrap=8445`, `game=13143`).
+- Durations: run 1 `duration_ms=22220` (`bootstrap=8669`, `game=12514`); run 2
+  `duration_ms=20546` (`bootstrap=7936`, `game=11711`).
 
 Determinism comparison between the two separate JVM JSON documents: equal after removing
 `job_id` and durations (`EQUAL_EXCLUDING_JOB_AND_TIMING=True`). Exact differences were only:
-`job_id` (`goldforge-proof-run-1` vs `goldforge-proof-run-2`), `duration_ms`,
+`job_id` (`goldforge-correction-run-1` vs `goldforge-correction-run-2`), `duration_ms`,
 `bootstrap.duration_ms`, and `game.play_duration_ms`. No winner, turn count, life delta,
 outcome, deck hash, profile, revision, resource, or error field differed.
 
@@ -342,9 +380,15 @@ error (`unknown-option`); `--help` returned exit code 0 with usage as the first 
 ## Scope limitations and deliberately unchanged items
 
 - Two-player Commander proof only; no four-player pod, worker pool, multi-worker scheduling,
-  retries, concurrency, persistence, telemetry, UI, or web API.
-- One CLI process handles one request and exits. No performance/concurrency benchmark was run;
-  observed durations are single-run proof timings, not throughput claims.
+  retries, concurrent jobs in one JVM, persistence, telemetry, UI, or web API.
+- One worker instance handles exactly one job and one CLI process handles one request and exits;
+  separate worker JVMs are the isolation boundary and Forge process-global state is never reset.
+- Timeout/cancellation interruption is best-effort and cooperative; a running engine/game call
+  may ignore interruption. The parent process is responsible for terminating an unresponsive
+  worker JVM at a hard deadline. Process-kill/reaping/recovery supervision is not implemented yet
+  and remains follow-up work.
+- No performance/concurrency benchmark was run; observed durations are single-run proof timings,
+  not throughput claims.
 - Forge source (`forge-core`, `forge-game`, `forge-ai`, `forge-gui`) and `forge-gui/res` were not
   modified. The proof covers three tickets only for the minimal two-player headless/worker/adapter
   slice, not the full M0.5 architecture audit or broad extraction.

@@ -74,3 +74,35 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 
 ### Next
 Owner review and merge decision for the feature branch/PR. If approved, proceed to explicitly scoped follow-up tasks (four-player baseline/benchmark, deeper worker isolation, telemetry/controller seams) without treating this proof as authorization for broad extraction.
+
+## 2026-12-28 — PR #34 review-correction pass (headless worker)
+
+**Agent:** Local coding agent  
+**Branch:** `feat/m05-headless-worker-module` (existing PR #34 to `develop`, not merged; no force-push)  
+**Correction code commit:** `3514bfb36ec1bd47536e827fd786ce103f47d9d4`  
+**Tasks:** M0.5.1, M0.5.3, M0.5.4, M0.5.5 (narrow corrections only)  
+**Code changes:** `HeadlessWorker.java`, `DeckValidator.java`, `DeckValidationTest.java`, `HeadlessWorkerFailureTest.java`; no Forge source or `forge-gui/res` changes.  
+**Runtime validation:** Performed locally (Windows 11, LibericaJDK 17.0.21.1, Maven 3.9.16, offline).
+
+### Findings / corrections
+- Timeout previously started only after synchronous manifest validation and deck structural reads. `HeadlessWorker` now opens one end-to-end deadline at `execute` entry and runs manifest validation, deck read/hash/parse, bootstrap, profile/deck resolution/legality, game execution, and practical result construction inside the seeded worker task; each stage checks the deadline before starting and after returning, preserving structured `TIMEOUT` and other failure classifications.
+- `DeckValidator.readStructure` previously hashed bytes from one read but re-read the path for parsing. It now reads bytes once, computes SHA-256 from those bytes, and parses those exact bytes using Forge's UTF-8 `FileUtil.readAllLines(Reader)` + `FileSection.parseSections(List<String>)`; no second read and no replacement parser.
+- `HeadlessWorker` had no reuse guard. It now rejects sequential or concurrent second execution through the same instance with `EXECUTION_FAILURE` (exit 4, `worker-reuse-rejected`, `duration_ms=0`) without interfering with the first job; one job per JVM/instance and separate-JVM isolation boundary are documented and Forge global state is not reset.
+- Cancellation docs corrected: cooperative interruption via `Future.cancel(true)`/`shutdownNow()` is best-effort and does not guarantee stopping a running Forge game; the parent process is responsible for hard-deadline termination of an unresponsive worker JVM. Process-kill/reaping/recovery supervision remains follow-up work. No concrete narrow cancellation defect required additional code change.
+
+### Tests actually run
+- Command: `mvn -o -pl forge-worker -am clean test "-Dtest=goldforge.worker.*Test" -Dsurefire.failIfNoSpecifiedTests=false`
+- Result: `Tests run: 47, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS` (clean reactor; TestNG suite 41.20 s; JVM `-Djava.awt.headless=true`).
+- Added tests: manifest-validation and deck-preparation time counting toward end-to-end timeout without later stage starts; single-read deck hash/parsed-content consistency; sequential reuse rejection; concurrent second invocation rejection while the first job remains alive and completes; existing game/bootstrap timeout, caller interruption/cancellation, and execution-failure tests preserved.
+- Two fresh JVM CLI proof runs repeated (`-Djava.awt.headless=true -Dgoldforge.engineRevision=fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`, seed `1001`, `Default`/`Hard`, same fixture decks): both `COMPLETED`/exit 0, 40 starting life, player 2 won via `AllOpponentsLost`, 18 turns, life delta 15. Run 1 `duration_ms=22220` (`bootstrap=8669`, `game=12514`); run 2 `duration_ms=20546` (`bootstrap=7936`, `game=11711`). Stable JSON equal after removing `job_id` and durations (`EQUAL_EXCLUDING_JOB_AND_TIMING=True`); run 2 stdout one JSON line, run 1 stdout/stderr empty.
+- GUI runtime class-load check repeated: 4,616 loaded-class records with 0 matches for `forge.gui`, `forge.model`, `FModel`, `GuiBase`, `GuiDesktop`, `ForgeConstants`, `GamePlayerUtil`, `javax.swing`, `java.awt`, `sun.awt`, `javafx`, `java.applet`, `javax.imageio`, `javax.sound`, `org.lwjgl`.
+
+### Documentation updated
+- `forge-worker/README.md` (end-to-end timeout, single-read hash/parse, one-job-per-JVM guard, best-effort cancellation, parent hard-kill responsibility, updated test/proof/class-load evidence and limitations), task records `M0.5.1`, `M0.5.3`, `M0.5.4`, `M0.5.5`, `docs/MILESTONE-0.5-STATUS.md`, this log, and `docs/AGENT-HANDOFF.md`.
+
+### Not performed / limitations
+- No worker pool, concurrent jobs in one JVM, four-player Commander, process-kill/recovery supervisor, performance/memory benchmark, persistence, telemetry, UI/API, or Forge source/resource changes.
+- Timeout/cancellation tests still use injected runners; real-game forced termination and recovery are not implemented/proven. No CI run claimed (local Maven execution only).
+
+### Next
+Push correction commits to existing PR #34 (normal push, no force-push), keep PR open/unmerged for owner review, and proceed only with explicitly scoped follow-up work (four-player baseline/benchmark, process-isolation/recovery supervisor, resource versioning, telemetry/controller seams).
