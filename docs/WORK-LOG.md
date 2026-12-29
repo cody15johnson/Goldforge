@@ -127,3 +127,49 @@ Push correction commits to existing PR #34 (normal push, no force-push), keep PR
 
 ### Remaining / limitations
 - No JVM-wide static execution guard, worker pool, supported multiple instances in one JVM, process supervisor/hard-kill/reaping/recovery, four-player proof, benchmark, persistence, telemetry, UI/API, or Forge source/resource changes.
+
+## 2026-12-28 - PR #34 lifecycle-comment correction and four-player worker CLI validation attempt (blocked)
+
+**Agent:** Local coding agent  
+**Branch:** `m05/four-player-worker-validation` (created from `feat/m05-headless-worker-module` at `0b98c450fbbe997e4239815e0e654fcbee719a77`; PR #34 open/unmerged and not modified; no new PR; no force-push)  
+**Tasks:** M0.5.1, M0.5.2, M0.5.3, M0.5.5  
+**Code changes:** None (validation evidence and documentation only).  
+**Runtime validation:** Local CLI probe and existing worker test suite run; four-player worker validation blocked before execution.
+
+### Part A - PR #34 lifecycle-contract comment correction (separate from validation findings)
+
+- Posted new PR #34 reply: https://github.com/cody15johnson/Goldforge/pull/34#issuecomment-8173944631.
+- Historical comment https://github.com/cody15johnson/Goldforge/pull/34#issuecomment-8173227269 was left unchanged (body and update timestamp verified after posting).
+- Correction states: one execution per `HeadlessWorker` instance; sequential or concurrent reuse of the same instance rejected; no JVM-wide single-job guard; multiple instances in one JVM not prevented from executing but unsupported/unvalidated; embedded callers must provide process isolation; CLI handles one request per process and exits, making separate worker JVMs the intended isolation boundary. References docs/Javadoc correction commit `0b98c450fbbe997e4239815e0e654fcbee719a77`; no executable behavior changed.
+
+### Part B - Four-player M0.5.2 baseline validation through `forge-worker` CLI - FAIL / BLOCKED
+
+#### Baseline reused unchanged
+
+- Source branch `m05/commander-performance-benchmark` at `0ea573700a8`; report `docs/benchmarks/m0.5.2/REPORT.md`; raw `docs/benchmarks/m0.5.2/raw/raw_runs.json` run `cold-4p-seed2001`.
+- Engine/data revision `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; seed `2001`; Commander; 4 players; baseline runner Forge `sim` (`forge-gui-desktop-2.0.17-SNAPSHOT-jar-with-dependencies.jar`, SHA-256 `4FA001E480D1669CE6C40B040F02EC4A006CEDCF2D7246C62384E58A5AC8E3A9`); `-c 120`, `-n 1`, `-q`, isolated `APPDATA`/`LOCALAPPDATA`, JVM args `-Xmx4096m -Dio.netty.tryReflectionSetAccessible=true -Dfile.encoding=UTF-8`.
+- Pod order / SHA-256:
+  - `Abzan Armor [TDC] [2025].dck` - `03412144B6F363F83873AA012E3AC77E5ECEA84C45D944B497190362195B8903`
+  - `Adaptive Enchantment [C18] [2018].dck` - `A7553F18CF544A6440D67CE8698D9283566463533B33F838A4CE8D5D60B1821B`
+  - `Ahoy Mateys [LCC] [2023].dck` - `A9F79C6AD83FEBB330DACFA3F7B9D839CB3403615E406365FB47F4FD486A6C98`
+  - `Animated Army [BLC] [2024].dck` - `5E7ED7F8587387D2765915BC5B490D660B8C49FE9D8BE83C2A744D29975F238F`
+- Baseline seed-2001 result: exit `0`; completed; winner `Ai(3)-Ahoy Mateys [LCC] [2023]`; 23 turns; game `43,916 ms`; wall `80.012 s`; startup `35.851 s`; peak RSS `888.0 MB`; all four seats effectively `Default` profile.
+
+#### Blocker evidence (actually executed)
+
+- Intended four-player worker request: baseline four decks/pod order, seed `2001`, profiles `Default` for all four seats, `-Djava.awt.headless=true -Dgoldforge.engineRevision=fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`, two fresh JVMs, worker whole-job timeout `--timeout-ms 300000`.
+- Exact probe command (classpath extracted from `forge-worker/target/surefire-reports/TEST-TestSuite.xml`):
+  `java -Djava.awt.headless=true -Dgoldforge.engineRevision=fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633 -cp <worker runtime classpath> goldforge.worker.GoldforgeWorkerCli --job-id m052-four-player-probe --resources forge-gui/res --deck1 "forge-gui/res/quest/commanderprecons/Abzan Armor [TDC] [2025].dck" --profile1 Default --deck2 "forge-gui/res/quest/commanderprecons/Adaptive Enchantment [C18] [2018].dck" --profile2 Default --deck3 "forge-gui/res/quest/commanderprecons/Ahoy Mateys [LCC] [2023].dck" --profile3 Default --deck4 "forge-gui/res/quest/commanderprecons/Animated Army [BLC] [2024].dck" --profile4 Default --seed 2001 --timeout-ms 300000`
+- Observed: exit code `2`; stderr empty; stdout:
+  `{"schema":"goldforge.worker.result.v1","status":"INVALID_INPUT","completed":false,"exit_code":2,"termination_reason":"invalid_input","job_id":null,"seed":null,"game_type":"Commander","player_count":2,"mulligan":null,"timeout_ms":null,"ai_profiles":{"player1":null,"player2":null},"decks":{"deck1":null,"deck2":null},"resources":null,"bootstrap":null,"game":null,"error":{"category":"unknown-option","message":"unknown option: --deck3","exception":null},"warnings":[],"engine":{"revision":"fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633","version":"GIT","java_version":"17.0.21.1","os_name":"Windows 11","os_version":"10.0","os_arch":"amd64"},"duration_ms":0}`
+- `--help` on same classpath: exit `0`, usage lists only `--deck1`/`--deck2` and `--profile1`/`--profile2`.
+- Cause: `forge-worker` is two-player-only in `RequestParser`, `WorkerRequest`, `GameRunInput`, `ForgeGameRunner`, `HeadlessWorker`, and `WorkerResult` (hardcoded `player_count=2`, deck1/deck2 only).
+
+#### Assessment, limitations, and next step
+
+- **Assessment:** **FAIL / blocked before execution.** No four-player worker game/timing result, no two fresh-JVM four-player result set, no reproducibility comparison, and no M0.5.2 worker comparison exist. Two-player runs were not substituted; no new baseline/fixtures were invented.
+- **Discrepancies to resolve before any future run:** baseline `-c 120` is an in-game simulation timeout while worker `--timeout-ms` is a whole-job deadline; baseline `sim` seeds after Forge initialization whereas worker seeds before bootstrap and uses direct `LobbyPlayerAi` seats.
+- **Smallest proposed change (not implemented; needs owner approval):** additive 2-or-4 seat support: optional `--deck3/--profile3/--deck4/--profile4` complete pairs only; request/runner seat handling generalized while preserving existing two-player API/JSON/behavior/lifecycle; optional seat-3/4 fields in result JSON; tests for 2/4/partial CLI, four-player real game with M0.5.2 fixtures and seed `2001`, and unchanged two-player tests. Full details in `docs/issues/M0.5.1-headless-baseline.md`.
+- **Tests run this session:** `mvn -o -pl forge-worker -am clean test "-Dtest=goldforge.worker.*Test" -Dsurefire.failIfNoSpecifiedTests=false` -> `Tests run: 47, Failures: 0, Errors: 0, Skipped: 0`, `BUILD SUCCESS`, suite time `33.32 s`, total `1:47 min` (Windows 11, LibericaJDK 17.0.21.1, Maven 3.9.16, offline; local only, no CI). Probe CLI commands as above. No code changes; no tests added.
+- **Safeguards:** No edits to PR #34 branch, no new PR, no force-push, no merge, no Forge source or `forge-gui/res` changes, no schema or fixture changes, no substitute decks or benchmark rerun.
+- **Next action:** Owner decision on the proposed additive 2/4-seat worker support; only after approval implement it and rerun the two fresh-JVM four-player validation against the unchanged M0.5.2 baseline.
