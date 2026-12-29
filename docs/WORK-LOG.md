@@ -179,6 +179,8 @@ Push correction commits to existing PR #34 (normal push, no force-push), keep PR
 **Agent:** Local coding agent  
 **Branch:** `m05/worker-two-four-player` (created from `e923d05110d`; PR #34 branch `feat/m05-headless-worker-module` untouched/open/unmerged)  
 **Code commit:** `cee6675781e83a9aacba6b53db7dbc508b4dbef2` (`feat(worker): support two or four commander seats`; documentation updates in a subsequent commit on this branch)  
+**Pull request:** https://github.com/cody15johnson/Goldforge/pull/35 (base `develop`; not merged)  
+**GitHub issue progress comment:** https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8175246434 (narrow evidence only; #26/#27/#32 remain open)  
 **Tasks:** M0.5.1, M0.5.2, M0.5.3, M0.5.4, M0.5.5; GitHub #26/#27/#32 remain open (not closed)  
 **Code changes:** Additive 2-or-4-seat support in `WorkerRequest`, `RequestParser`, `GameRunInput`, `HeadlessWorker`, `ForgeGameRunner`, `WorkerResult`, `GoldforgeWorkerCli`; new `FourPlayerWorkerTest` and `FourPlayerGameExecutionTest`; `TestFixtures` additions. No Forge source or `forge-gui/res` changes.  
 **Runtime validation:** Performed locally (Windows 11, LibericaJDK 17.0.21.1, Maven 3.9.16, offline); two fresh isolated JVM four-player CLI runs and one two-player regression run. Local only; no CI validation claimed.
