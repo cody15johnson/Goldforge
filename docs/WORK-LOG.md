@@ -213,3 +213,37 @@ Push correction commits to existing PR #34 (normal push, no force-push), keep PR
 
 ### Next
 Owner review/merge decision for `m05/worker-two-four-player` PR to `develop` (do not merge without approval); keep PR #34 open/unmerged and #26/#27/#32 open. Follow-up: worker-native performance baseline separate from Forge `sim`; worker concurrency/pool/process-supervision proof; resource versioning; telemetry/controller/browser workstreams.
+
+## 2026-12-29 - PR #35 narrow CLI/result reliability corrections
+
+**Agent:** Local coding agent
+
+**Branch:** `m05/worker-two-four-player` (existing PR #35 branch; no new branch/PR; PR #34 untouched)
+
+**Code commit:** `45f3fb16abee0b4a41d2c7398f18a314cad480eb` (`fix(worker): reject duplicate options and correct invalid player count`); documentation updates in a subsequent commit on this branch
+
+**Pull request:** https://github.com/cody15johnson/Goldforge/pull/35 (base `develop`; open, not merged)
+
+**Tasks:** M0.5.1/M0.5.5 result/CLI contract correction pass for PR #35; #26/#27/#32 remain open
+
+**Scope:** Only the two review findings; no game execution, seeding, timeout/cancellation, lifecycle, schema, dependency, Forge source, or resource changes.
+
+### Root causes
+- `RequestParser` stored parsed value options in a `Map` with `values.put(key, value)`, so a repeated value option silently replaced the earlier value (for example `--deck3 first.dck --deck3 second.dck` selected the second deck).
+- `WorkerResult.cliInputFailure()` hardcoded `player_count=2` and two-seat null profile/deck lists, mislabeling malformed requests that supplied seat-3/4 options.
+
+### Implemented
+- Duplicate detection in `RequestParser.parse` before storing any value option: exact option-key duplicates are rejected with `InvalidInputException("invalid-argument", "duplicate option: --<name>")` (`INVALID_INPUT`/exit 2). Applies to all value options (`job-id`, `resources`, `deck1..4`, `profile1..4`, `seed`, `timeout-ms`, `mulligan`, `output`) for both `--option value` and `--option=value` forms; similar distinct option names remain distinct. No first/last value is used.
+- Added conservative `RequestParser.inferPlayerCount(args)` and wired `GoldforgeWorkerCli`/`WorkerResult.cliInputFailure(...)` to accept nullable `Integer playerCount`: `4` if any seat-3/4 option was supplied, `2` if all four seat-1/2 options were supplied without seat-3/4 options, otherwise `null`. Four-player inferred failures emit null `player3`/`player4`/`deck3`/`deck4` fields; unknown renders `"player_count":null` without seat-3/4 fields. Successful two-player/four-player JSON and `goldforge.worker.result.v1` are unchanged.
+- `WorkerResult.playerCount()` now returns nullable `Integer`; successful/failure request results still carry `2`/`4`.
+- README updated with duplicate-option validation and invalid-input metadata rules.
+
+### Tests actually run
+- Focused: `mvn -o -pl forge-worker -am test "-Dtest=goldforge.worker.CliTest,goldforge.worker.FourPlayerWorkerTest,goldforge.worker.JsonTest" "-Dsurefire.failIfNoSpecifiedTests=false"` -> 36 tests, 0 failures/errors/skips, `BUILD SUCCESS` (worker suite 12.23 s, total 44.325 s), checkstyle 0 violations.
+- Full clean reactor: `mvn -o -pl forge-worker -am clean test` -> `BUILD SUCCESS`; `forge-worker` **74 tests**, 0 failures/errors/skips (suite 66.53 s, total 02:12 min); upstream `forge-game` **23 tests**, 0 failures/errors/skips; checkstyle 0 violations. Log: `C:\Users\C15jo\AppData\Local\Temp\opencode\m052-worker-validation\mvn-review-corrections-test.log`.
+- New tests (5 methods): duplicate deck/profile/seed/timeout/mulligan options including mixed equals syntax at parser+CLI boundaries; duplicate four-player `--deck3`/`--profile4`; malformed two-player metadata (`player_count=2`); malformed four-player metadata (`player_count=4` with null seat-3/4 fields); ambiguous/incomplete input (`player_count=null`). Existing successful two/four-player parser and JSON tests retained and passing.
+- Environment: Windows 11, BellSoft LibericaJDK 17.0.21.1, Maven 3.9.16, offline, headless test JVM; local only, no CI.
+- Not run: CI; fresh real-game JVM reruns (unchanged execution path) or broad benchmarks; real-game draw/timeout. No GitHub CI result available/claimed.
+
+### Limitations / safeguards
+No three-player/arbitrary count, pooling, process supervision, multi-job reuse, lifecycle change, seeding/timeout/cancellation/winner-classification change, Forge source/resource change, dependency change, schema version change, PR #34 edit, or merge. Metadata inference is intentionally conservative: malformed requests without all four seat-1/2 options and without any seat-3/4 option report `null` rather than guessing.

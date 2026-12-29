@@ -106,7 +106,11 @@ All inputs are explicit; the worker never invents a seed or AI profile.
 | `--help`, `-h` | no | Print usage to stdout and exit 0. |
 
 Options accept either `--option value` or `--option=value`; positional arguments and unknown
-options are rejected as invalid input.
+options are rejected as invalid input. Every value-taking option may be supplied at most once:
+duplicate occurrences (for example `--deck3 first.dck --deck3 second.dck`, repeated `--seed`, or
+mixed `--seed=1 --seed=2` forms) are rejected before game execution with `INVALID_INPUT` / exit
+`2` and `error.category=invalid-argument` (`duplicate option: --<name>`), never silently resolved
+to the first or last value.
 
 **Seat-count validation (2 or 4 only):**
 
@@ -161,6 +165,14 @@ request `player_count=4` and `ai_profiles`/`decks` additionally contain `player3
 normalized to pod order and every seat is validated for 40 starting life. Winner index/name is
 mapped across all requested seats; a four-player win by player 1, 2, 3, or 4 reports that seat
 index and its `Ai(<n>)-<deck name>` name, and a draw reports `winner: null`.
+
+For CLI input failures, `player_count` is inferred conservatively from the supplied option names:
+`4` when any seat-3/4 option (`--deck3`, `--profile3`, `--deck4`, `--profile4`) was supplied, `2`
+when all four seat-1/2 options were supplied without seat-3/4 options, and `null` when the request
+is incomplete or ambiguous. A malformed inferred four-player request emits the null seat-3/4
+profile/deck fields; a malformed inferred two-player request keeps the two-seat shape; an unknown
+`player_count` emits no seat-3/4 fields. Successful two- and four-player result shapes and values
+are unchanged.
 
 Abridged four-player JSON shape (resource entry arrays and some fields omitted for brevity):
 
