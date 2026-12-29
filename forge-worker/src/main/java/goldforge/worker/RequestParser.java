@@ -3,7 +3,9 @@ package goldforge.worker;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -13,8 +15,11 @@ final class RequestParser {
     record Parsed(WorkerRequest request, Path output, boolean verbose, boolean help) {
     }
 
+    private static final String[] FOUR_PLAYER_OPTIONS = {"deck3", "profile3", "deck4", "profile4"};
+
     private static final String[] VALUE_OPTIONS = {
             "job-id", "resources", "deck1", "deck2", "profile1", "profile2",
+            "deck3", "profile3", "deck4", "profile4",
             "seed", "timeout-ms", "mulligan", "output"
     };
 
@@ -86,9 +91,45 @@ final class RequestParser {
         final String mulligan = values.get("mulligan");
         final Path output = values.containsKey("output") ? path(values.get("output"), "output") : null;
 
-        final WorkerRequest request = new WorkerRequest(jobId, resources, deck1, deck2, profile1, profile2,
-                seed, timeoutMs, mulligan);
+        final WorkerRequest request;
+        if (usesFourPlayerOptions(values)) {
+            final Path deck3 = path(requiredFourPlayer(values, "deck3"), "deck3");
+            final String profile3 = requiredFourPlayer(values, "profile3");
+            final Path deck4 = path(requiredFourPlayer(values, "deck4"), "deck4");
+            final String profile4 = requiredFourPlayer(values, "profile4");
+            request = new WorkerRequest(jobId, resources, deck1, deck2, deck3, deck4,
+                    profile1, profile2, profile3, profile4, seed, timeoutMs, mulligan);
+        } else {
+            request = new WorkerRequest(jobId, resources, deck1, deck2, profile1, profile2,
+                    seed, timeoutMs, mulligan);
+        }
         return new Parsed(request, output, verbose, false);
+    }
+
+    private static boolean usesFourPlayerOptions(final Map<String, String> values) {
+        for (final String option : FOUR_PLAYER_OPTIONS) {
+            if (values.containsKey(option)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String requiredFourPlayer(final Map<String, String> values, final String key) {
+        final String value = values.get(key);
+        if (value == null || value.isBlank()) {
+            final List<String> missing = new ArrayList<>();
+            for (final String option : FOUR_PLAYER_OPTIONS) {
+                final String candidate = values.get(option);
+                if (candidate == null || candidate.isBlank()) {
+                    missing.add("--" + option);
+                }
+            }
+            throw new InvalidInputException("missing-argument",
+                    "four-player configuration requires --deck3, --profile3, --deck4, and --profile4; missing "
+                            + String.join(", ", missing));
+        }
+        return value;
     }
 
     private static boolean isValueOption(final String key) {
@@ -130,11 +171,12 @@ final class RequestParser {
         return """
                 Usage: goldforge-worker --job-id ID --resources DIR --deck1 FILE --profile1 NAME
                                         --deck2 FILE --profile2 NAME --seed LONG
+                                        [--deck3 FILE --profile3 NAME --deck4 FILE --profile4 NAME]
                                         [--timeout-ms MILLIS] [--mulligan RULE] [--output FILE] [--verbose]
 
-                Runs one two-player AI-vs-AI Commander game headlessly and emits one JSON result.
+                Runs one two- or four-player AI-vs-AI Commander game headlessly and emits one JSON result.
 
-                Required:
+                Required (two-player configuration):
                   --job-id ID        Caller-supplied job identifier echoed in the result.
                   --resources DIR    Forge resource root (for example forge-gui/res).
                   --deck1 FILE       Player 1 Commander deck (.dck).
@@ -143,12 +185,20 @@ final class RequestParser {
                   --profile2 NAME    Explicit AI profile file name without .ai.
                   --seed LONG        Explicit 64-bit seed for deck loading and game randomness.
 
+                Four-player configuration (all four options required together):
+                  --deck3 FILE       Player 3 Commander deck (.dck).
+                  --profile3 NAME    Explicit AI profile file name without .ai.
+                  --deck4 FILE       Player 4 Commander deck (.dck).
+                  --profile4 NAME    Explicit AI profile file name without .ai.
+
                 Optional:
                   --timeout-ms N     Whole-job timeout in milliseconds (default 300000).
                   --mulligan RULE    Original|Paris|Vancouver|London|Houston (default London).
                   --output FILE      Write the JSON result to FILE instead of stdout.
                   --verbose          Forward captured Forge engine output to stderr.
                   --help             Show this help text.
+
+                Exactly two or four players are supported; partial third/fourth seats are rejected.
 
                 Exit codes: 0 COMPLETED, 2 INVALID_INPUT, 3 INIT_FAILURE,
                             4 EXECUTION_FAILURE, 5 TIMEOUT, 6 CANCELLED.

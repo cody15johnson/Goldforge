@@ -10,14 +10,23 @@ import forge.MulliganDefs;
 
 final class TestFixtures {
     static final long SEED = 1001L;
+    static final long FOUR_PLAYER_SEED = 2001L;
     static final String PROFILE1 = "Default";
     static final String PROFILE2 = "Hard";
     static final String DECK1_NAME = "Adaptive Enchantment [C18] [2018].dck";
     static final String DECK2_NAME = "Vampiric Bloodlust [C17] [2017].dck";
+    static final String FOUR_DECK1_NAME = "Abzan Armor [TDC] [2025].dck";
+    static final String FOUR_DECK2_NAME = "Adaptive Enchantment [C18] [2018].dck";
+    static final String FOUR_DECK3_NAME = "Ahoy Mateys [LCC] [2023].dck";
+    static final String FOUR_DECK4_NAME = "Animated Army [BLC] [2024].dck";
 
     static final Path RESOURCES_ROOT = findResourcesRoot();
     static final Path DECK1 = RESOURCES_ROOT.resolve("quest/commanderprecons").resolve(DECK1_NAME);
     static final Path DECK2 = RESOURCES_ROOT.resolve("quest/commanderprecons").resolve(DECK2_NAME);
+    static final Path FOUR_DECK1 = RESOURCES_ROOT.resolve("quest/commanderprecons").resolve(FOUR_DECK1_NAME);
+    static final Path FOUR_DECK2 = RESOURCES_ROOT.resolve("quest/commanderprecons").resolve(FOUR_DECK2_NAME);
+    static final Path FOUR_DECK3 = RESOURCES_ROOT.resolve("quest/commanderprecons").resolve(FOUR_DECK3_NAME);
+    static final Path FOUR_DECK4 = RESOURCES_ROOT.resolve("quest/commanderprecons").resolve(FOUR_DECK4_NAME);
 
     private static BootstrapContext sharedContext;
 
@@ -55,6 +64,19 @@ final class TestFixtures {
                                  final long timeoutMs, final String mulligan) {
         return new WorkerRequest(jobId, RESOURCES_ROOT, deck1, deck2, profile1, profile2,
                 seed, timeoutMs, mulligan);
+    }
+
+    static WorkerRequest validFourPlayerRequest(final String jobId) {
+        return request4(jobId, FOUR_DECK1, FOUR_DECK2, FOUR_DECK3, FOUR_DECK4,
+                "Default", "Default", "Default", "Default", FOUR_PLAYER_SEED, 300_000L, "London");
+    }
+
+    static WorkerRequest request4(final String jobId, final Path deck1, final Path deck2,
+                                  final Path deck3, final Path deck4, final String profile1,
+                                  final String profile2, final String profile3, final String profile4,
+                                  final long seed, final long timeoutMs, final String mulligan) {
+        return new WorkerRequest(jobId, RESOURCES_ROOT, deck1, deck2, deck3, deck4,
+                profile1, profile2, profile3, profile4, seed, timeoutMs, mulligan);
     }
 
     static String deckLine(final Path deck, final String wantedSection) {

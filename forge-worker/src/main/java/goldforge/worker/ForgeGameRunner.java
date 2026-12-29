@@ -16,33 +16,31 @@ import forge.game.Match;
 import forge.game.player.RegisteredPlayer;
 
 /**
- * Runs a genuine two-player, AI-vs-AI Commander game through Forge's normal game loop.
+ * Runs a genuine two- or four-player, AI-vs-AI Commander game through Forge's normal game loop.
  */
 final class ForgeGameRunner implements GameRunner {
     @Override
     public GameRunReport run(final BootstrapContext context, final GameRunInput input) {
         final WorkerRequest request = input.request();
-        final Deck deck1 = input.deck1();
-        final Deck deck2 = input.deck2();
+        final List<Deck> decks = input.decks();
+        final List<String> profiles = request.profiles();
 
-        final String name1 = playerName(1, deck1);
-        final String name2 = playerName(2, deck2);
+        final List<RegisteredPlayer> configuredPlayers = new ArrayList<>(decks.size());
+        for (int i = 0; i < decks.size(); i++) {
+            final Deck deck = decks.get(i);
+            final String name = playerName(i + 1, deck);
+            final LobbyPlayerAi lobby = new LobbyPlayerAi(name, Collections.emptySet());
+            lobby.setAiProfile(profiles.get(i));
+            lobby.setRotateProfileEachGame(false);
 
-        final LobbyPlayerAi lobby1 = new LobbyPlayerAi(name1, Collections.emptySet());
-        lobby1.setAiProfile(request.profile1());
-        lobby1.setRotateProfileEachGame(false);
-
-        final LobbyPlayerAi lobby2 = new LobbyPlayerAi(name2, Collections.emptySet());
-        lobby2.setAiProfile(request.profile2());
-        lobby2.setRotateProfileEachGame(false);
-
-        final RegisteredPlayer player1 = RegisteredPlayer.forCommander(deck1).setPlayer(lobby1);
-        final RegisteredPlayer player2 = RegisteredPlayer.forCommander(deck2).setPlayer(lobby2);
-        if (player1.getStartingLife() != 40 || player2.getStartingLife() != 40) {
-            throw new IllegalStateException("Commander players must start at 40 life, got "
-                    + player1.getStartingLife() + " and " + player2.getStartingLife());
+            final RegisteredPlayer player = RegisteredPlayer.forCommander(deck).setPlayer(lobby);
+            if (player.getStartingLife() != 40) {
+                throw new IllegalStateException("Commander player " + (i + 1)
+                        + " must start at 40 life, got " + player.getStartingLife());
+            }
+            configuredPlayers.add(player);
         }
-        final List<RegisteredPlayer> players = List.of(player1, player2);
+        final List<RegisteredPlayer> players = Collections.unmodifiableList(configuredPlayers);
 
         final GameRules rules = new GameRules(GameType.Commander);
         rules.setGamesPerMatch(1);
@@ -73,36 +71,38 @@ final class ForgeGameRunner implements GameRunner {
         String winnerName = null;
         if (!draw) {
             final RegisteredPlayer winning = outcome.getWinningPlayer();
-            if (winning != null) {
-                final int index = players.indexOf(winning);
-                if (index >= 0) {
-                    winnerIndex = index + 1;
-                }
-                final LobbyPlayer lobbyPlayer = winning.getPlayer();
-                winnerName = lobbyPlayer != null ? lobbyPlayer.getName() : null;
+            final LobbyPlayer winningLobby = outcome.getWinningLobbyPlayer();
+            if (winning == null && winningLobby == null) {
+                throw new IllegalStateException("Forge game is not a draw but has no identifiable winner");
             }
-            if (winnerIndex == null) {
-                final LobbyPlayer winningLobby = outcome.getWinningLobbyPlayer();
-                if (winningLobby == null) {
-                    throw new IllegalStateException("Forge game is not a draw but has no identifiable winner");
-                }
-                winnerName = winningLobby.getName();
-                for (int i = 0; i < players.size(); i++) {
-                    if (winningLobby.equals(players.get(i).getPlayer())) {
-                        winnerIndex = i + 1;
-                        break;
-                    }
-                }
-            }
-            if (winnerIndex == null) {
-                throw new IllegalStateException("Forge game winner could not be mapped to a player index");
-            }
+            winnerIndex = mapWinnerIndex(players, winning, winningLobby);
+            final LobbyPlayer seatLobby = players.get(winnerIndex - 1).getPlayer();
+            winnerName = seatLobby != null ? seatLobby.getName()
+                    : winningLobby != null ? winningLobby.getName() : null;
         }
 
         final List<String> playerOutcomes = new ArrayList<>(outcome.getOutcomeStrings());
         return new GameRunReport(draw ? "DRAW" : "WIN", winnerIndex, winnerName, draw,
                 winCondition, outcome.getLastTurnNumber(), outcome.getLifeDelta(),
-                player1.getStartingLife(), playerOutcomes, playDurationMs);
+                players.get(0).getStartingLife(), playerOutcomes, playDurationMs);
+    }
+
+    static int mapWinnerIndex(final List<RegisteredPlayer> players, final RegisteredPlayer winning,
+                              final LobbyPlayer winningLobby) {
+        if (winning != null) {
+            final int index = players.indexOf(winning);
+            if (index >= 0) {
+                return index + 1;
+            }
+        }
+        if (winningLobby != null) {
+            for (int i = 0; i < players.size(); i++) {
+                if (winningLobby.equals(players.get(i).getPlayer())) {
+                    return i + 1;
+                }
+            }
+        }
+        throw new IllegalStateException("Forge game winner could not be mapped to a player index");
     }
 
     private static String playerName(final int index, final Deck deck) {

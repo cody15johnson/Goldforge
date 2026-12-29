@@ -1,12 +1,15 @@
 package goldforge.worker;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 
 import forge.MulliganDefs;
 
 /**
- * One headless Commander job request.
+ * One headless Commander job request for exactly two or four players.
  *
  * <p>All inputs are explicit and recorded in the result. Seeds are always caller-supplied; the
  * worker never invents one.</p>
@@ -18,10 +21,8 @@ public final class WorkerRequest {
 
     private final String jobId;
     private final Path resources;
-    private final Path deck1;
-    private final Path deck2;
-    private final String profile1;
-    private final String profile2;
+    private final List<Path> decks;
+    private final List<String> profiles;
     private final long seed;
     private final long timeoutMs;
     private final String mulligan;
@@ -30,6 +31,15 @@ public final class WorkerRequest {
     public WorkerRequest(final String jobId, final Path resources, final Path deck1, final Path deck2,
                          final String profile1, final String profile2, final long seed,
                          final long timeoutMs, final String mulligan) {
+        this(jobId, resources, deck1, deck2, null, null, profile1, profile2, null, null,
+                seed, timeoutMs, mulligan);
+    }
+
+    public WorkerRequest(final String jobId, final Path resources,
+                         final Path deck1, final Path deck2, final Path deck3, final Path deck4,
+                         final String profile1, final String profile2, final String profile3,
+                         final String profile4, final long seed, final long timeoutMs,
+                         final String mulligan) {
         if (jobId == null || jobId.isBlank()) {
             throw new InvalidInputException("invalid-argument", "job id must not be blank");
         }
@@ -41,6 +51,22 @@ public final class WorkerRequest {
         }
         if (profile1 == null || profile1.isBlank() || profile2 == null || profile2.isBlank()) {
             throw new InvalidInputException("invalid-argument", "both AI profiles must be specified");
+        }
+        final boolean hasThird = deck3 != null || profile3 != null;
+        final boolean hasFourth = deck4 != null || profile4 != null;
+        if (hasThird != hasFourth) {
+            throw new InvalidInputException("invalid-argument",
+                    "player3 and player4 configurations must be provided together; exactly 2 or 4 players are supported");
+        }
+        if (hasThird) {
+            if (deck3 == null || profile3 == null || profile3.isBlank()) {
+                throw new InvalidInputException("invalid-argument",
+                        "incomplete player3 configuration: deck3 and profile3 are required");
+            }
+            if (deck4 == null || profile4 == null || profile4.isBlank()) {
+                throw new InvalidInputException("invalid-argument",
+                        "incomplete player4 configuration: deck4 and profile4 are required");
+            }
         }
         if (timeoutMs <= 0) {
             throw new InvalidInputException("invalid-argument",
@@ -56,10 +82,22 @@ public final class WorkerRequest {
         }
         this.jobId = jobId.trim();
         this.resources = resources.toAbsolutePath().normalize();
-        this.deck1 = deck1.toAbsolutePath().normalize();
-        this.deck2 = deck2.toAbsolutePath().normalize();
-        this.profile1 = profile1.trim();
-        this.profile2 = profile2.trim();
+        final List<Path> normalizedDecks = new ArrayList<>(4);
+        normalizedDecks.add(deck1.toAbsolutePath().normalize());
+        normalizedDecks.add(deck2.toAbsolutePath().normalize());
+        if (hasThird) {
+            normalizedDecks.add(deck3.toAbsolutePath().normalize());
+            normalizedDecks.add(deck4.toAbsolutePath().normalize());
+        }
+        this.decks = Collections.unmodifiableList(normalizedDecks);
+        final List<String> normalizedProfiles = new ArrayList<>(4);
+        normalizedProfiles.add(profile1.trim());
+        normalizedProfiles.add(profile2.trim());
+        if (hasThird) {
+            normalizedProfiles.add(profile3.trim());
+            normalizedProfiles.add(profile4.trim());
+        }
+        this.profiles = Collections.unmodifiableList(normalizedProfiles);
         this.seed = seed;
         this.timeoutMs = timeoutMs;
         this.mulligan = this.mulliganRule.name();
@@ -74,19 +112,47 @@ public final class WorkerRequest {
     }
 
     public Path deck1() {
-        return deck1;
+        return decks.get(0);
     }
 
     public Path deck2() {
-        return deck2;
+        return decks.get(1);
+    }
+
+    public Path deck3() {
+        return decks.size() > 2 ? decks.get(2) : null;
+    }
+
+    public Path deck4() {
+        return decks.size() > 3 ? decks.get(3) : null;
+    }
+
+    public List<Path> decks() {
+        return decks;
     }
 
     public String profile1() {
-        return profile1;
+        return profiles.get(0);
     }
 
     public String profile2() {
-        return profile2;
+        return profiles.get(1);
+    }
+
+    public String profile3() {
+        return profiles.size() > 2 ? profiles.get(2) : null;
+    }
+
+    public String profile4() {
+        return profiles.size() > 3 ? profiles.get(3) : null;
+    }
+
+    public List<String> profiles() {
+        return profiles;
+    }
+
+    public int playerCount() {
+        return decks.size();
     }
 
     public long seed() {
@@ -118,13 +184,12 @@ public final class WorkerRequest {
             return false;
         }
         return seed == that.seed && timeoutMs == that.timeoutMs && jobId.equals(that.jobId)
-                && resources.equals(that.resources) && deck1.equals(that.deck1) && deck2.equals(that.deck2)
-                && profile1.equals(that.profile1) && profile2.equals(that.profile2)
-                && mulligan.equals(that.mulligan);
+                && resources.equals(that.resources) && decks.equals(that.decks)
+                && profiles.equals(that.profiles) && mulligan.equals(that.mulligan);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(jobId, resources, deck1, deck2, profile1, profile2, seed, timeoutMs, mulligan);
+        return Objects.hash(jobId, resources, decks, profiles, seed, timeoutMs, mulligan);
     }
 }

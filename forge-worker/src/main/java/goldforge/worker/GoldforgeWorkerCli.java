@@ -63,7 +63,7 @@ public final class GoldforgeWorkerCli {
             } catch (final Throwable t) {
                 final ManifestReport report = new ResourceManifest(request.resources()).validate();
                 result = WorkerResult.failure(request, report,
-                        DeckSummary.pathOnly(request.deck1()), DeckSummary.pathOnly(request.deck2()),
+                        WorkerResult.pathOnlyDecks(request),
                         WorkerStatus.EXECUTION_FAILURE, "worker-error",
                         "Unhandled worker error: " + t, t.getClass().getName(), null, 0L);
             }
@@ -73,7 +73,7 @@ public final class GoldforgeWorkerCli {
                     writeOutput(parsed.output(), result.toJson());
                 } catch (final IOException e) {
                     final WorkerResult outputFailure = WorkerResult.failure(request, result.resources(),
-                            result.deck1(), result.deck2(), WorkerStatus.EXECUTION_FAILURE,
+                            result.decks(), WorkerStatus.EXECUTION_FAILURE,
                             "output-write-failure",
                             "Could not write result file " + parsed.output() + ": " + e.getMessage(),
                             e.getClass().getName(), result.bootstrap(), result.durationMs());
