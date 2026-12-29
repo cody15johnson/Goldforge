@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.testng.annotations.Test;
@@ -87,6 +89,197 @@ public class HeadlessWorkerFailureTest {
         assertNull(result.game());
         assertNotNull(result.error());
         assertEquals(result.error().category(), "timeout");
+    }
+
+    @Test
+    public void manifestValidationTimeCountsTowardEndToEndTimeout() throws Exception {
+        final CountDownLatch validationEntered = new CountDownLatch(1);
+        final CountDownLatch validationReturned = new CountDownLatch(1);
+        final AtomicBoolean deckReadCalled = new AtomicBoolean(false);
+        final AtomicBoolean bootstrapCalled = new AtomicBoolean(false);
+        final AtomicBoolean gameCalled = new AtomicBoolean(false);
+        final HeadlessWorker worker = new HeadlessWorker(
+                (resources, mulligan) -> {
+                    bootstrapCalled.set(true);
+                    throw new AssertionError("bootstrap must not start after preparation timeout");
+                },
+                (context, input) -> {
+                    gameCalled.set(true);
+                    throw new AssertionError("game must not start after preparation timeout");
+                },
+                request -> {
+                    validationEntered.countDown();
+                    try {
+                        Thread.sleep(5_000L);
+                    } catch (final InterruptedException e) {
+                        // Deliberately ignore cooperative cancellation to verify the deadline
+                        // still prevents later stages from starting after the timeout.
+                    }
+                    validationReturned.countDown();
+                    return new ResourceManifest(request.resources()).validate();
+                },
+                (path, role) -> {
+                    deckReadCalled.set(true);
+                    throw new AssertionError("deck reading must not start after preparation timeout");
+                });
+        final WorkerRequest request = TestFixtures.request("manifest-prep-timeout", TestFixtures.DECK1,
+                TestFixtures.DECK2, TestFixtures.PROFILE1, TestFixtures.PROFILE2, TestFixtures.SEED,
+                200L, "London");
+
+        final WorkerResult result = worker.execute(request);
+
+        assertEquals(result.status(), WorkerStatus.TIMEOUT);
+        assertEquals(result.exitCode(), 5);
+        assertFalse(result.completed());
+        assertNull(result.game());
+        assertNotNull(result.error());
+        assertEquals(result.error().category(), "timeout");
+        assertTrue(result.error().message().contains("200"), result.error().message());
+        assertEquals(validationEntered.getCount(), 0L);
+        assertTrue(validationReturned.await(2, TimeUnit.SECONDS),
+                "synthetic manifest validation did not finish");
+        Thread.sleep(150L);
+        assertFalse(deckReadCalled.get(), "deck reading must not proceed after deadline expiry");
+        assertFalse(bootstrapCalled.get(), "bootstrap must not proceed after deadline expiry");
+        assertFalse(gameCalled.get(), "game execution must not proceed after deadline expiry");
+        assertNull(result.deck1().sha256(), "deck was never read");
+    }
+
+    @Test
+    public void deckPreparationTimeCountsTowardEndToEndTimeout() throws Exception {
+        final CountDownLatch deckEntered = new CountDownLatch(1);
+        final CountDownLatch deckReturned = new CountDownLatch(1);
+        final AtomicBoolean bootstrapCalled = new AtomicBoolean(false);
+        final AtomicBoolean gameCalled = new AtomicBoolean(false);
+        final HeadlessWorker worker = new HeadlessWorker(
+                (resources, mulligan) -> {
+                    bootstrapCalled.set(true);
+                    throw new AssertionError("bootstrap must not start after preparation timeout");
+                },
+                (context, input) -> {
+                    gameCalled.set(true);
+                    throw new AssertionError("game must not start after preparation timeout");
+                },
+                request -> new ResourceManifest(request.resources()).validate(),
+                (path, role) -> {
+                    deckEntered.countDown();
+                    try {
+                        Thread.sleep(5_000L);
+                    } catch (final InterruptedException e) {
+                        // Deliberately ignore cooperative cancellation to verify the deadline
+                        // is checked after the preparation stage returns.
+                    }
+                    deckReturned.countDown();
+                    return DeckValidator.readStructure(path, role);
+                });
+        final WorkerRequest request = TestFixtures.request("deck-prep-timeout", TestFixtures.DECK1,
+                TestFixtures.DECK2, TestFixtures.PROFILE1, TestFixtures.PROFILE2, TestFixtures.SEED,
+                200L, "London");
+
+        final WorkerResult result = worker.execute(request);
+
+        assertEquals(result.status(), WorkerStatus.TIMEOUT);
+        assertEquals(result.exitCode(), 5);
+        assertFalse(result.completed());
+        assertNull(result.game());
+        assertNotNull(result.error());
+        assertEquals(result.error().category(), "timeout");
+        assertTrue(result.error().message().contains("200"), result.error().message());
+        assertEquals(result.deck1().path(), request.deck1().toString());
+        assertEquals(deckEntered.getCount(), 0L);
+        assertTrue(deckReturned.await(2, TimeUnit.SECONDS), "synthetic deck preparation did not finish");
+        Thread.sleep(150L);
+        assertFalse(bootstrapCalled.get(), "bootstrap must not proceed after deadline expiry");
+        assertFalse(gameCalled.get(), "game execution must not proceed after deadline expiry");
+    }
+
+    @Test
+    public void secondExecutionOnSameWorkerIsRejected() {
+        final AtomicInteger invocations = new AtomicInteger();
+        final HeadlessWorker worker = TestFixtures.workerWithSharedContext((context, input) -> {
+            invocations.incrementAndGet();
+            return new GameRunReport("WIN", 1, "Ai(1)-test", false, "AllOpponentsLost", 4, 2, 40,
+                    List.of("player 1 wins"), 1L);
+        });
+
+        final WorkerResult first = worker.execute(TestFixtures.validRequest("first-job"));
+        final WorkerResult second = worker.execute(TestFixtures.validRequest("second-job"));
+
+        assertTrue(first.completed(), first.toJson());
+        assertEquals(first.jobId(), "first-job");
+        assertEquals(second.status(), WorkerStatus.EXECUTION_FAILURE);
+        assertEquals(second.exitCode(), 4);
+        assertFalse(second.completed());
+        assertEquals(second.jobId(), "second-job");
+        assertEquals(second.terminationReason(), "execution_failure");
+        assertNotNull(second.error());
+        assertEquals(second.error().category(), "worker-reuse-rejected");
+        assertTrue(second.error().message().contains("one job"), second.error().message());
+        assertEquals(second.error().exception(), IllegalStateException.class.getName());
+        assertNull(second.resources());
+        assertNull(second.bootstrap());
+        assertNull(second.game());
+        assertEquals(second.durationMs(), 0L);
+        assertEquals(invocations.get(), 1, "second invocation must not run the game runner");
+    }
+
+    @Test
+    public void concurrentSecondInvocationIsRejectedWithoutDisruptingFirst() throws Exception {
+        final CountDownLatch entered = new CountDownLatch(1);
+        final CountDownLatch release = new CountDownLatch(1);
+        final AtomicInteger invocations = new AtomicInteger();
+        final HeadlessWorker worker = TestFixtures.workerWithSharedContext((context, input) -> {
+            invocations.incrementAndGet();
+            entered.countDown();
+            try {
+                if (!release.await(5, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("test release timed out");
+                }
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new CancellationException("test runner interrupted");
+            }
+            return new GameRunReport("WIN", 1, "Ai(1)-test", false, "AllOpponentsLost", 4, 2, 40,
+                    List.of("player 1 wins"), 1L);
+        });
+        final AtomicReference<WorkerResult> firstRef = new AtomicReference<>();
+        final AtomicReference<Throwable> firstError = new AtomicReference<>();
+        final Thread firstThread = new Thread(() -> {
+            try {
+                firstRef.set(worker.execute(TestFixtures.validRequest("concurrent-first")));
+            } catch (final Throwable t) {
+                firstError.set(t);
+            }
+        }, "goldforge-concurrent-first-test");
+
+        firstThread.start();
+        final WorkerResult second;
+        final boolean firstAliveAfterSecond;
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS), "first job did not reach the game runner");
+            assertTrue(firstThread.isAlive(), "first job should still be blocked in the runner");
+            second = worker.execute(TestFixtures.validRequest("concurrent-second"));
+            firstAliveAfterSecond = firstThread.isAlive();
+        } finally {
+            release.countDown();
+            firstThread.join(5_000L);
+        }
+
+        assertFalse(firstThread.isAlive(), "first job did not finish after release");
+        assertNull(firstError.get(), "unexpected first-job exception: " + firstError.get());
+        assertTrue(firstAliveAfterSecond, "rejected concurrent invocation must not finish the first job");
+        assertEquals(second.status(), WorkerStatus.EXECUTION_FAILURE);
+        assertEquals(second.exitCode(), 4);
+        assertFalse(second.completed());
+        assertEquals(second.error().category(), "worker-reuse-rejected");
+        assertNull(second.game());
+        assertEquals(second.durationMs(), 0L);
+        final WorkerResult first = firstRef.get();
+        assertNotNull(first);
+        assertTrue(first.completed(), first.toJson());
+        assertEquals(first.jobId(), "concurrent-first");
+        assertEquals(first.game().winnerIndex(), 1);
+        assertEquals(invocations.get(), 1, "only the first invocation may execute the runner");
     }
 
     @Test

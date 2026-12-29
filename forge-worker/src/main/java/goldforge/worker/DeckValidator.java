@@ -1,6 +1,9 @@
 package goldforge.worker;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -41,7 +44,8 @@ final class DeckValidator {
     }
 
     /**
-     * Reads the raw file, computes its SHA-256, and validates the deck's structure and metadata.
+     * Reads the raw file once, computes its SHA-256, and parses/validates the deck's structure
+     * and metadata from those same bytes using Forge's UTF-8 line and section parsing behavior.
      * This does not touch Forge static state.
      */
     static DeckInput readStructure(final Path deckPath, final String role) {
@@ -62,7 +66,7 @@ final class DeckValidator {
         }
         final String sha256 = sha256(raw);
 
-        final Map<String, List<String>> sections = parseSections(path, role);
+        final Map<String, List<String>> sections = parseSections(raw, path, role);
         final List<String> mainLines = sectionLines(sections, "Main");
         if (mainLines == null || processCardList(mainLines, role).isEmpty()) {
             throw new InvalidInputException("deck-malformed",
@@ -161,10 +165,12 @@ final class DeckValidator {
         return null;
     }
 
-    private static Map<String, List<String>> parseSections(final Path path, final String role) {
+    private static Map<String, List<String>> parseSections(final byte[] raw, final Path path,
+                                                            final String role) {
         try {
-            final Map<String, List<String>> sections =
-                    FileSection.parseSections(FileUtil.readFile(path.toFile()));
+            final List<String> lines = FileUtil.readAllLines(
+                    new InputStreamReader(new ByteArrayInputStream(raw), StandardCharsets.UTF_8));
+            final Map<String, List<String>> sections = FileSection.parseSections(lines);
             if (sections.isEmpty()) {
                 throw new InvalidInputException("deck-malformed", role + " deck has no sections: " + path);
             }

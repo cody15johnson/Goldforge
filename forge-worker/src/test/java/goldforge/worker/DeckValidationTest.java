@@ -7,14 +7,23 @@ import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.testng.annotations.Test;
+
+import forge.deck.io.DeckSerializer;
+import forge.util.FileSection;
+import forge.util.FileUtil;
 
 /**
  * Deck validation tests for the headless Commander worker.
@@ -46,6 +55,23 @@ public class DeckValidationTest {
         assertEquals(validated2.summary().commanders(), List.of("Edgar Markov"));
         assertEquals(validated2.summary().mainCardCount().intValue(), 99);
         assertEquals(validated2.summary().sideboardCardCount().intValue(), 0);
+    }
+
+    @Test
+    public void recordedHashMatchesExactlyParsedDeckBytes() throws IOException {
+        final byte[] raw = Files.readAllBytes(TestFixtures.DECK1);
+        final List<String> expectedLines = FileUtil.readAllLines(
+                new InputStreamReader(new ByteArrayInputStream(raw), StandardCharsets.UTF_8));
+        final Map<String, List<String>> expectedSections = FileSection.parseSections(expectedLines);
+
+        final DeckValidator.DeckInput input = DeckValidator.readStructure(TestFixtures.DECK1, "player1");
+
+        assertEquals(input.sha256(), sha256(raw), "recorded hash must cover the exact file bytes");
+        assertEquals(input.sections(), expectedSections,
+                "parsed sections must come from the same bytes that were hashed");
+        assertEquals(input.name(), DeckSerializer.fromSections(expectedSections).getName(),
+                "recorded deck name must match the parsed bytes");
+        assertEquals(input.mainCardCount(), 99);
     }
 
     @Test
@@ -298,5 +324,19 @@ public class DeckValidationTest {
             }
         }
         throw new IllegalStateException("Fixture deck has no Main card line");
+    }
+
+    private static String sha256(final byte[] raw) {
+        try {
+            final byte[] hash = MessageDigest.getInstance("SHA-256").digest(raw);
+            final StringBuilder hex = new StringBuilder(hash.length * 2);
+            for (final byte b : hash) {
+                hex.append(Character.forDigit((b >>> 4) & 0xF, 16));
+                hex.append(Character.forDigit(b & 0xF, 16));
+            }
+            return hex.toString();
+        } catch (final NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

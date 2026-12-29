@@ -1,5 +1,7 @@
 package goldforge.worker;
 
+import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
@@ -8,48 +10,73 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import forge.util.MyRandom;
 
 /**
- * Executes one headless Commander request in a single dedicated thread with a bounded timeout.
+ * Executes one headless Commander request in a single dedicated thread with one end-to-end
+ * deadline.
  *
- * <p>Bootstrap, deck resolution, and game execution all run on the same worker thread so the
- * caller-provided seed is installed on that thread's {@link MyRandom} stream before any deck or
- * game randomness is consumed. No worker pool, retries, persistence, or scheduling is performed.</p>
+ * <p>A worker instance is single-use: it owns one job and must not be reused for another request
+ * because Forge initializes process-global state during bootstrap, deck resolution, and gameplay.
+ * Separate worker JVMs are the supported isolation boundary. The timeout is cooperative: the
+ * caller stops waiting at the deadline and interrupts the worker thread, but interruption cannot
+ * forcibly terminate a Forge operation that ignores it. A parent process is responsible for hard
+ * termination of an unresponsive worker JVM.</p>
  */
 public final class HeadlessWorker {
     private static final String GAME_THREAD_NAME = "goldforge-worker-game";
 
+    @FunctionalInterface
+    interface ResourceValidator {
+        ManifestReport validate(WorkerRequest request);
+    }
+
+    @FunctionalInterface
+    interface DeckReader {
+        DeckValidator.DeckInput read(Path deckPath, String role);
+    }
+
     private final BootstrapFunction bootstrapper;
     private final GameRunner runner;
+    private final ResourceValidator resourceValidator;
+    private final DeckReader deckReader;
+    private final AtomicBoolean started = new AtomicBoolean(false);
 
     public HeadlessWorker() {
         this(HeadlessBootstrap::bootstrap, new ForgeGameRunner());
     }
 
     HeadlessWorker(final BootstrapFunction bootstrapper, final GameRunner runner) {
+        this(bootstrapper, runner,
+                request -> new ResourceManifest(request.resources()).validate(),
+                DeckValidator::readStructure);
+    }
+
+    HeadlessWorker(final BootstrapFunction bootstrapper, final GameRunner runner,
+                   final ResourceValidator resourceValidator, final DeckReader deckReader) {
         this.bootstrapper = bootstrapper;
         this.runner = runner;
+        this.resourceValidator = resourceValidator;
+        this.deckReader = deckReader;
     }
 
     public WorkerResult execute(final WorkerRequest request) {
+        Objects.requireNonNull(request, "request");
         final long startNanos = System.nanoTime();
-        final ManifestReport manifestReport = new ResourceManifest(request.resources()).validate();
+        if (!started.compareAndSet(false, true)) {
+            return WorkerResult.failure(request, null,
+                    DeckSummary.pathOnly(request.deck1()), DeckSummary.pathOnly(request.deck2()),
+                    WorkerStatus.EXECUTION_FAILURE, "worker-reuse-rejected",
+                    "HeadlessWorker instances handle exactly one job; start a new worker JVM for another request",
+                    IllegalStateException.class.getName(), null, 0L);
+        }
 
-        DeckSummary deck1 = DeckSummary.pathOnly(request.deck1());
-        DeckSummary deck2 = DeckSummary.pathOnly(request.deck2());
-        final DeckValidator.DeckInput input1;
-        final DeckValidator.DeckInput input2;
-        try {
-            input1 = DeckValidator.readStructure(request.deck1(), "player1");
-            deck1 = DeckSummary.fromInput(input1);
-            input2 = DeckValidator.readStructure(request.deck2(), "player2");
-            deck2 = DeckSummary.fromInput(input2);
-        } catch (final InvalidInputException e) {
-            return WorkerResult.failure(request, manifestReport, deck1, deck2,
-                    WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), exceptionType(e),
-                    null, elapsedMillis(startNanos));
+        final Deadline deadline = new Deadline(startNanos, request.timeoutMs());
+        final Progress progress = new Progress(request);
+        if (deadline.expired()) {
+            return timeoutResult(request, deadline, progress);
         }
 
         final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
@@ -57,66 +84,106 @@ public final class HeadlessWorker {
             thread.setDaemon(true);
             return thread;
         });
-        final Future<TaskSuccess> future = executor.submit(() -> runTask(request, input1, input2));
+        final Future<TaskSuccess> future = executor.submit(() -> runTask(request, deadline, progress));
         try {
-            final TaskSuccess success = future.get(request.timeoutMs(), TimeUnit.MILLISECONDS);
-            return WorkerResult.completed(request, manifestReport, success.deck1(), success.deck2(),
-                    success.bootstrap(), success.game(), elapsedMillis(startNanos));
+            final long remainingNanos = deadline.remainingNanos();
+            if (remainingNanos <= 0L) {
+                future.cancel(true);
+                return timeoutResult(request, deadline, progress);
+            }
+            final TaskSuccess success = future.get(remainingNanos, TimeUnit.NANOSECONDS);
+            progress.record(success);
+            final WorkerResult completed = WorkerResult.completed(request, progress.resources(),
+                    success.deck1(), success.deck2(), success.bootstrap(), success.game(),
+                    elapsedMillis(startNanos));
+            if (deadline.expired()) {
+                return timeoutResult(request, deadline, progress);
+            }
+            return completed;
         } catch (final TimeoutException e) {
             future.cancel(true);
-            return WorkerResult.failure(request, manifestReport, deck1, deck2, WorkerStatus.TIMEOUT,
-                    "timeout", "Job exceeded timeout of " + request.timeoutMs() + " ms",
-                    TimeoutException.class.getName(), null, elapsedMillis(startNanos));
+            return timeoutResult(request, deadline, progress);
         } catch (final InterruptedException e) {
             future.cancel(true);
             Thread.currentThread().interrupt();
-            return WorkerResult.failure(request, manifestReport, deck1, deck2, WorkerStatus.CANCELLED,
-                    "cancelled", "Worker was interrupted while waiting for the job",
-                    InterruptedException.class.getName(), null, elapsedMillis(startNanos));
+            return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
+                    WorkerStatus.CANCELLED, "cancelled", "Worker was interrupted while waiting for the job",
+                    InterruptedException.class.getName(), progress.bootstrap(), elapsedMillis(startNanos));
         } catch (final CancellationException e) {
             future.cancel(true);
-            return WorkerResult.failure(request, manifestReport, deck1, deck2, WorkerStatus.CANCELLED,
-                    "cancelled", "Job was cancelled", CancellationException.class.getName(),
-                    null, elapsedMillis(startNanos));
+            return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
+                    WorkerStatus.CANCELLED, "cancelled", "Job was cancelled",
+                    CancellationException.class.getName(), progress.bootstrap(), elapsedMillis(startNanos));
         } catch (final ExecutionException e) {
+            if (deadline.expired()) {
+                return timeoutResult(request, deadline, progress);
+            }
             final Throwable cause = e.getCause();
             if (cause instanceof TaskFailure failure) {
-                return WorkerResult.failure(request, manifestReport,
-                        failure.deck1() != null ? failure.deck1() : deck1,
-                        failure.deck2() != null ? failure.deck2() : deck2,
+                return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
                         failure.status(), failure.category(), failure.getMessage(),
-                        failure.exceptionType(), failure.bootstrap(), elapsedMillis(startNanos));
+                        failure.exceptionType(), progress.bootstrap(), elapsedMillis(startNanos));
             }
             if (cause instanceof InvalidInputException invalid) {
-                return WorkerResult.failure(request, manifestReport, deck1, deck2,
+                return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
                         WorkerStatus.INVALID_INPUT, invalid.category(), invalid.getMessage(),
-                        exceptionType(invalid), null, elapsedMillis(startNanos));
+                        exceptionType(invalid), progress.bootstrap(), elapsedMillis(startNanos));
             }
             if (cause instanceof BootstrapException bootstrap) {
-                return WorkerResult.failure(request, manifestReport, deck1, deck2,
+                return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
                         WorkerStatus.INIT_FAILURE, bootstrap.category(), bootstrap.getMessage(),
-                        exceptionType(bootstrap), null, elapsedMillis(startNanos));
+                        exceptionType(bootstrap), progress.bootstrap(), elapsedMillis(startNanos));
             }
             if (cause instanceof InterruptedException || cause instanceof CancellationException) {
-                return WorkerResult.failure(request, manifestReport, deck1, deck2, WorkerStatus.CANCELLED,
-                        "cancelled", "Job was cancelled during execution",
-                        exceptionType(cause), null, elapsedMillis(startNanos));
+                return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
+                        WorkerStatus.CANCELLED, "cancelled", "Job was cancelled during execution",
+                        exceptionType(cause), progress.bootstrap(), elapsedMillis(startNanos));
             }
-            return WorkerResult.failure(request, manifestReport, deck1, deck2,
+            return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
                     WorkerStatus.EXECUTION_FAILURE, "execution-failure",
                     "Unexpected worker failure: " + describe(cause), exceptionType(cause),
-                    null, elapsedMillis(startNanos));
+                    progress.bootstrap(), elapsedMillis(startNanos));
         } finally {
             executor.shutdownNow();
         }
     }
 
-    private TaskSuccess runTask(final WorkerRequest request, final DeckValidator.DeckInput input1,
-                                final DeckValidator.DeckInput input2) {
-        // Apply the caller-provided seed on this worker thread before bootstrap, deck loading,
-        // or game execution can draw from MyRandom.
+    private TaskSuccess runTask(final WorkerRequest request, final Deadline deadline,
+                                final Progress progress) {
+        // Apply the caller-provided seed on this worker thread before any Forge bootstrap, deck,
+        // or game work can draw from MyRandom.
         MyRandom.setRandom(new Random(request.seed()));
 
+        checkDeadline(deadline, request);
+        final ManifestReport manifestReport;
+        try {
+            manifestReport = resourceValidator.validate(request);
+        } catch (final Throwable t) {
+            if (isCancellation(t)) {
+                throw cancelled("Job was cancelled during resource manifest validation", t);
+            }
+            if (t instanceof BootstrapException bootstrap) {
+                throw new TaskFailure(WorkerStatus.INIT_FAILURE, bootstrap.category(),
+                        bootstrap.getMessage(), bootstrap);
+            }
+            if (t instanceof InvalidInputException invalid) {
+                throw new TaskFailure(WorkerStatus.INVALID_INPUT, invalid.category(),
+                        invalid.getMessage(), invalid);
+            }
+            throw new TaskFailure(WorkerStatus.INIT_FAILURE, "resource-validation-error",
+                    "Resource manifest validation failed: " + describe(t), t);
+        }
+        progress.setResources(manifestReport);
+        checkDeadline(deadline, request);
+
+        final DeckValidator.DeckInput input1 = readDeck(request.deck1(), "player1", deadline, request);
+        progress.setDeck1(DeckSummary.fromInput(input1));
+        checkDeadline(deadline, request);
+        final DeckValidator.DeckInput input2 = readDeck(request.deck2(), "player2", deadline, request);
+        progress.setDeck2(DeckSummary.fromInput(input2));
+        checkDeadline(deadline, request);
+
+        checkDeadline(deadline, request);
         final BootstrapContext context;
         try {
             context = bootstrapper.bootstrap(request.resources(), request.mulliganRule());
@@ -125,70 +192,109 @@ public final class HeadlessWorker {
             }
         } catch (final Throwable t) {
             if (isCancellation(t)) {
-                throw cancelled("Job was cancelled during bootstrap", t, null);
+                throw cancelled("Job was cancelled during bootstrap", t);
             }
             final String category = t instanceof BootstrapException be ? be.category() : "bootstrap-error";
             final String message = t instanceof BootstrapException
                     ? t.getMessage()
                     : "Headless bootstrap failed: " + describe(t);
-            throw new TaskFailure(WorkerStatus.INIT_FAILURE, category, message, t, null, null, null);
+            throw new TaskFailure(WorkerStatus.INIT_FAILURE, category, message, t);
         }
 
         final BootstrapInfo bootstrapInfo = new BootstrapInfo(
                 context.durationMs(), context.availableProfiles(), context.warnings());
+        progress.setBootstrap(bootstrapInfo);
+        checkDeadline(deadline, request);
 
         try {
             requireProfile(context, request.profile1(), "player1");
             requireProfile(context, request.profile2(), "player2");
         } catch (final InvalidInputException e) {
-            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e,
-                    bootstrapInfo, null, null);
+            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e);
         }
+        checkDeadline(deadline, request);
 
         final DeckValidator.ValidatedDeck validated1;
-        final DeckValidator.ValidatedDeck validated2;
         try {
             validated1 = DeckValidator.resolveAndValidate(context, input1, "player1");
         } catch (final InvalidInputException e) {
-            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e,
-                    bootstrapInfo, DeckSummary.fromInput(input1), DeckSummary.fromInput(input2));
+            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e);
         } catch (final Throwable t) {
             if (isCancellation(t)) {
-                throw cancelled("Job was cancelled while resolving player1 deck", t, bootstrapInfo);
+                throw cancelled("Job was cancelled while resolving player1 deck", t);
             }
             throw new TaskFailure(WorkerStatus.EXECUTION_FAILURE, "deck-processing-error",
-                    "Unexpected error while resolving player1 deck: " + describe(t), t,
-                    bootstrapInfo, DeckSummary.fromInput(input1), DeckSummary.fromInput(input2));
+                    "Unexpected error while resolving player1 deck: " + describe(t), t);
         }
+        progress.setDeck1(validated1.summary());
+        checkDeadline(deadline, request);
+
+        final DeckValidator.ValidatedDeck validated2;
         try {
             validated2 = DeckValidator.resolveAndValidate(context, input2, "player2");
         } catch (final InvalidInputException e) {
-            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e,
-                    bootstrapInfo, validated1.summary(), DeckSummary.fromInput(input2));
+            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e);
         } catch (final Throwable t) {
             if (isCancellation(t)) {
-                throw cancelled("Job was cancelled while resolving player2 deck", t, bootstrapInfo);
+                throw cancelled("Job was cancelled while resolving player2 deck", t);
             }
             throw new TaskFailure(WorkerStatus.EXECUTION_FAILURE, "deck-processing-error",
-                    "Unexpected error while resolving player2 deck: " + describe(t), t,
-                    bootstrapInfo, validated1.summary(), DeckSummary.fromInput(input2));
+                    "Unexpected error while resolving player2 deck: " + describe(t), t);
         }
+        progress.setDeck2(validated2.summary());
+        checkDeadline(deadline, request);
 
+        final GameRunReport game;
         try {
-            final GameRunReport game = runner.run(context,
-                    new GameRunInput(request, validated1.deck(), validated2.deck()));
+            game = runner.run(context, new GameRunInput(request, validated1.deck(), validated2.deck()));
             if (game == null) {
                 throw new IllegalStateException("Game runner returned no result");
             }
-            return new TaskSuccess(bootstrapInfo, validated1.summary(), validated2.summary(), game);
         } catch (final Throwable t) {
             if (isCancellation(t)) {
-                throw cancelled("Job was cancelled during game execution", t, bootstrapInfo);
+                throw cancelled("Job was cancelled during game execution", t);
             }
             throw new TaskFailure(WorkerStatus.EXECUTION_FAILURE, "game-execution-error",
-                    "Forge game execution failed: " + describe(t), t,
-                    bootstrapInfo, validated1.summary(), validated2.summary());
+                    "Forge game execution failed: " + describe(t), t);
         }
+        checkDeadline(deadline, request);
+
+        return new TaskSuccess(bootstrapInfo, validated1.summary(), validated2.summary(), game);
+    }
+
+    private DeckValidator.DeckInput readDeck(final Path deckPath, final String role,
+                                              final Deadline deadline, final WorkerRequest request) {
+        checkDeadline(deadline, request);
+        try {
+            return deckReader.read(deckPath, role);
+        } catch (final InvalidInputException e) {
+            throw new TaskFailure(WorkerStatus.INVALID_INPUT, e.category(), e.getMessage(), e);
+        } catch (final Throwable t) {
+            if (isCancellation(t)) {
+                throw cancelled("Job was cancelled while reading " + role + " deck", t);
+            }
+            throw new TaskFailure(WorkerStatus.EXECUTION_FAILURE, "deck-processing-error",
+                    "Unexpected error while reading " + role + " deck: " + describe(t), t);
+        }
+    }
+
+    private static void checkDeadline(final Deadline deadline, final WorkerRequest request) {
+        if (deadline.expired()) {
+            final String message = timeoutMessage(request);
+            throw new TaskFailure(WorkerStatus.TIMEOUT, "timeout", message, new TimeoutException(message));
+        }
+    }
+
+    private static WorkerResult timeoutResult(final WorkerRequest request, final Deadline deadline,
+                                              final Progress progress) {
+        return WorkerResult.failure(request, progress.resources(), progress.deck1(), progress.deck2(),
+                WorkerStatus.TIMEOUT, "timeout", timeoutMessage(request),
+                TimeoutException.class.getName(), progress.bootstrap(),
+                elapsedMillis(deadline.startNanos()));
+    }
+
+    private static String timeoutMessage(final WorkerRequest request) {
+        return "Job exceeded end-to-end timeout of " + request.timeoutMs() + " ms";
     }
 
     private static void requireProfile(final BootstrapContext context, final String profile,
@@ -200,9 +306,8 @@ public final class HeadlessWorker {
         }
     }
 
-    private static TaskFailure cancelled(final String message, final Throwable cause,
-                                         final BootstrapInfo bootstrap) {
-        return new TaskFailure(WorkerStatus.CANCELLED, "cancelled", message, cause, bootstrap, null, null);
+    private static TaskFailure cancelled(final String message, final Throwable cause) {
+        return new TaskFailure(WorkerStatus.CANCELLED, "cancelled", message, cause);
     }
 
     private static boolean isCancellation(final Throwable t) {
@@ -237,6 +342,78 @@ public final class HeadlessWorker {
         return (System.nanoTime() - startNanos) / 1_000_000L;
     }
 
+    private static final class Deadline {
+        private final long startNanos;
+        private final long timeoutNanos;
+
+        private Deadline(final long startNanos, final long timeoutMs) {
+            this.startNanos = startNanos;
+            this.timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
+        }
+
+        private long remainingNanos() {
+            return timeoutNanos - (System.nanoTime() - startNanos);
+        }
+
+        private boolean expired() {
+            return remainingNanos() <= 0L;
+        }
+
+        private long startNanos() {
+            return startNanos;
+        }
+    }
+
+    private static final class Progress {
+        private volatile ManifestReport resources;
+        private volatile DeckSummary deck1;
+        private volatile DeckSummary deck2;
+        private volatile BootstrapInfo bootstrap;
+
+        private Progress(final WorkerRequest request) {
+            deck1 = DeckSummary.pathOnly(request.deck1());
+            deck2 = DeckSummary.pathOnly(request.deck2());
+        }
+
+        private ManifestReport resources() {
+            return resources;
+        }
+
+        private DeckSummary deck1() {
+            return deck1;
+        }
+
+        private DeckSummary deck2() {
+            return deck2;
+        }
+
+        private BootstrapInfo bootstrap() {
+            return bootstrap;
+        }
+
+        private void setResources(final ManifestReport resources) {
+            this.resources = resources;
+        }
+
+        private void setDeck1(final DeckSummary deck1) {
+            this.deck1 = deck1;
+        }
+
+        private void setDeck2(final DeckSummary deck2) {
+            this.deck2 = deck2;
+        }
+
+        private void setBootstrap(final BootstrapInfo bootstrap) {
+            this.bootstrap = bootstrap;
+        }
+
+        private void record(final TaskSuccess success) {
+            this.bootstrap = success.bootstrap();
+            this.deck1 = success.deck1();
+            this.deck2 = success.deck2();
+        }
+    }
+
     private record TaskSuccess(BootstrapInfo bootstrap, DeckSummary deck1, DeckSummary deck2,
                                GameRunReport game) {
     }
@@ -246,19 +423,12 @@ public final class HeadlessWorker {
 
         private final WorkerStatus status;
         private final String category;
-        private final BootstrapInfo bootstrap;
-        private final DeckSummary deck1;
-        private final DeckSummary deck2;
 
         private TaskFailure(final WorkerStatus status, final String category, final String message,
-                            final Throwable cause, final BootstrapInfo bootstrap,
-                            final DeckSummary deck1, final DeckSummary deck2) {
+                            final Throwable cause) {
             super(message, cause);
             this.status = status;
             this.category = category;
-            this.bootstrap = bootstrap;
-            this.deck1 = deck1;
-            this.deck2 = deck2;
         }
 
         WorkerStatus status() {
@@ -267,18 +437,6 @@ public final class HeadlessWorker {
 
         String category() {
             return category;
-        }
-
-        BootstrapInfo bootstrap() {
-            return bootstrap;
-        }
-
-        DeckSummary deck1() {
-            return deck1;
-        }
-
-        DeckSummary deck2() {
-            return deck2;
         }
 
         String exceptionType() {
