@@ -87,7 +87,7 @@ Owner review and merge decision for the feature branch/PR. If approved, proceed 
 ### Findings / corrections
 - Timeout previously started only after synchronous manifest validation and deck structural reads. `HeadlessWorker` now opens one end-to-end deadline at `execute` entry and runs manifest validation, deck read/hash/parse, bootstrap, profile/deck resolution/legality, game execution, and practical result construction inside the seeded worker task; each stage checks the deadline before starting and after returning, preserving structured `TIMEOUT` and other failure classifications.
 - `DeckValidator.readStructure` previously hashed bytes from one read but re-read the path for parsing. It now reads bytes once, computes SHA-256 from those bytes, and parses those exact bytes using Forge's UTF-8 `FileUtil.readAllLines(Reader)` + `FileSection.parseSections(List<String>)`; no second read and no replacement parser.
-- `HeadlessWorker` had no reuse guard. It now rejects sequential or concurrent second execution through the same instance with `EXECUTION_FAILURE` (exit 4, `worker-reuse-rejected`, `duration_ms=0`) without interfering with the first job; one job per JVM/instance and separate-JVM isolation boundary are documented and Forge global state is not reset.
+- `HeadlessWorker` had no reuse guard. It now rejects sequential or concurrent reuse of the same instance with `EXECUTION_FAILURE` (exit 4, `worker-reuse-rejected`, `duration_ms=0`) without interfering with the first job. This is an instance-level guard only: the class does not enforce a JVM-wide single-job restriction, multiple instances in one JVM are not supported or validated, callers embedding the worker must provide process isolation themselves, the CLI's one-request-per-process lifecycle makes separate worker JVMs the intended isolation boundary, and Forge global state is not reset.
 - Cancellation docs corrected: cooperative interruption via `Future.cancel(true)`/`shutdownNow()` is best-effort and does not guarantee stopping a running Forge game; the parent process is responsible for hard-deadline termination of an unresponsive worker JVM. Process-kill/reaping/recovery supervision remains follow-up work. No concrete narrow cancellation defect required additional code change.
 
 ### Tests actually run
@@ -98,7 +98,7 @@ Owner review and merge decision for the feature branch/PR. If approved, proceed 
 - GUI runtime class-load check repeated: 4,616 loaded-class records with 0 matches for `forge.gui`, `forge.model`, `FModel`, `GuiBase`, `GuiDesktop`, `ForgeConstants`, `GamePlayerUtil`, `javax.swing`, `java.awt`, `sun.awt`, `javafx`, `java.applet`, `javax.imageio`, `javax.sound`, `org.lwjgl`.
 
 ### Documentation updated
-- `forge-worker/README.md` (end-to-end timeout, single-read hash/parse, one-job-per-JVM guard, best-effort cancellation, parent hard-kill responsibility, updated test/proof/class-load evidence and limitations), task records `M0.5.1`, `M0.5.3`, `M0.5.4`, `M0.5.5`, `docs/MILESTONE-0.5-STATUS.md`, this log, and `docs/AGENT-HANDOFF.md`.
+- `forge-worker/README.md` (end-to-end timeout, single-read hash/parse, same-instance reuse guard, best-effort cancellation, parent hard-kill responsibility, updated test/proof/class-load evidence and limitations), task records `M0.5.1`, `M0.5.3`, `M0.5.4`, `M0.5.5`, `docs/MILESTONE-0.5-STATUS.md`, this log, and `docs/AGENT-HANDOFF.md`.
 
 ### Not performed / limitations
 - No worker pool, concurrent jobs in one JVM, four-player Commander, process-kill/recovery supervisor, performance/memory benchmark, persistence, telemetry, UI/API, or Forge source/resource changes.
@@ -106,3 +106,24 @@ Owner review and merge decision for the feature branch/PR. If approved, proceed 
 
 ### Next
 Push correction commits to existing PR #34 (normal push, no force-push), keep PR open/unmerged for owner review, and proceed only with explicitly scoped follow-up work (four-player baseline/benchmark, process-isolation/recovery supervisor, resource versioning, telemetry/controller seams).
+
+## 2026-12-28 — PR #34 final worker lifecycle contract and PR description cleanup
+
+**Agent:** Local coding agent  
+**Branch:** `feat/m05-headless-worker-module` (existing PR #34 to `develop`, not merged; no force-push)  
+**Tasks:** M0.5.1, M0.5.3, M0.5.5 (contract wording only)  
+**Code changes:** None (comments/Javadoc and documentation only; no executable code changed).  
+**Runtime validation:** Not rerun because no executable code changed; prior verified local result on this same code remains 47 tests, 0 failures/errors/skips.
+
+### Contract correction
+- Resolved the mismatch between "one job per JVM" wording and the actual `AtomicBoolean` guard, which only applies per `HeadlessWorker` instance. Retained the instance guard; no JVM-wide static guard added because the CLI's one-request-per-process lifecycle provides the intended isolation and callers embedding the worker can provide process isolation themselves.
+- Adopted contract wording: a `HeadlessWorker` instance accepts exactly one execution; sequential or concurrent reuse of that same instance is rejected; the class does not enforce a JVM-wide single-job restriction; multiple worker instances in one JVM are not supported or validated; callers embedding the worker must provide process isolation themselves; the CLI's one-request-per-process lifecycle makes separate worker JVMs the intended isolation boundary; Forge process-global state is never reset.
+- Updated Javadoc/comments in `HeadlessWorker.java` and `GoldforgeWorkerCli.java` plus `forge-worker/README.md`, `docs/issues/M0.5.1-headless-baseline.md`, `M0.5.3-isolated-workers.md`, `M0.5.5-engine-adapter.md`, `docs/MILESTONE-0.5-STATUS.md`, and `docs/AGENT-HANDOFF.md` to use consistent wording.
+- Refreshed the existing PR #34 description to match corrected implementation, verification results, limitations, and complete commit history; PR remains open/unmerged.
+
+### Verification
+- Documentation-only cleanup: inspected final diff and consistency across worker Javadoc/README/task records/status/handoff; no tests rerun and no new test results claimed.
+- Prior local verification (unchanged executable code, 2026-12-28): 47 tests passed, 0 failures/errors/skips; two-JVM CLI proof identical on stable fields (player 2 win via `AllOpponentsLost`, 18 turns, life delta 15; run 1 `duration_ms=22220`, run 2 `duration_ms=20546`); GUI class-load check 4,616 records / 0 GUI matches. No CI validation claimed.
+
+### Remaining / limitations
+- No JVM-wide static execution guard, worker pool, supported multiple instances in one JVM, process supervisor/hard-kill/reaping/recovery, four-player proof, benchmark, persistence, telemetry, UI/API, or Forge source/resource changes.

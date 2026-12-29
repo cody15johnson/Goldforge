@@ -18,12 +18,18 @@ import forge.util.MyRandom;
  * Executes one headless Commander request in a single dedicated thread with one end-to-end
  * deadline.
  *
- * <p>A worker instance is single-use: it owns one job and must not be reused for another request
- * because Forge initializes process-global state during bootstrap, deck resolution, and gameplay.
- * Separate worker JVMs are the supported isolation boundary. The timeout is cooperative: the
- * caller stops waiting at the deadline and interrupts the worker thread, but interruption cannot
- * forcibly terminate a Forge operation that ignores it. A parent process is responsible for hard
- * termination of an unresponsive worker JVM.</p>
+ * <p>A {@code HeadlessWorker} instance accepts exactly one execution. Sequential or concurrent
+ * reuse of that same instance is rejected without disturbing the first job. The class does not
+ * enforce a JVM-wide single-job restriction: multiple {@code HeadlessWorker} instances in one
+ * JVM are not prevented from executing, and that execution model is not supported or validated.
+ * Forge initializes process-global state during bootstrap, deck resolution, and gameplay that is
+ * not reset between jobs, so callers embedding the worker must provide process isolation
+ * themselves. Separate worker JVMs are the intended isolation boundary; the CLI handles one
+ * request per process and exits.</p>
+ *
+ * <p>The timeout is cooperative: the caller stops waiting at the deadline and interrupts the
+ * worker thread, but interruption cannot forcibly terminate a Forge operation that ignores it. A
+ * parent process is responsible for hard termination of an unresponsive worker JVM.</p>
  */
 public final class HeadlessWorker {
     private static final String GAME_THREAD_NAME = "goldforge-worker-game";

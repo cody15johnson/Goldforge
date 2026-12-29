@@ -13,6 +13,11 @@ import java.nio.file.Path;
  * <p>Exactly one JSON result document is written to stdout (or to {@code --output}). Forge engine
  * diagnostics printed through {@code System.out}/{@code System.err} are captured and forwarded to
  * stderr only with {@code --verbose}, keeping stdout valid JSON.</p>
+ *
+ * <p>A CLI process handles one request and exits, which makes separate worker JVMs the intended
+ * process-isolation boundary. The CLI does not enforce a JVM-wide single-job restriction or reset
+ * Forge global state, so callers invoking {@link #run} in-process are responsible for their own
+ * process isolation.</p>
  */
 public final class GoldforgeWorkerCli {
     private GoldforgeWorkerCli() {

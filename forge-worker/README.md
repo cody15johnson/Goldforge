@@ -6,7 +6,8 @@ structured JSON result.
 
 This module is an additive M0.5 proof. It does not implement four-player pods, a worker pool,
 concurrency, retries, persistence, a web API, UI integration, telemetry, or performance tuning.
-Each worker instance handles exactly one job; separate worker JVMs are the isolation boundary.
+Each `HeadlessWorker` instance accepts exactly one execution; the class does not enforce a
+JVM-wide single-job restriction, and separate worker JVMs are the intended isolation boundary.
 No Forge source under `forge-core`, `forge-game`, `forge-ai`, or `forge-gui` was modified.
 
 ## Module and build
@@ -116,7 +117,7 @@ Top-level fields include:
 | `TIMEOUT` | 5 | End-to-end job deadline expired. Never reported as completed; the game result is null. |
 | `CANCELLED` | 6 | Caller thread interrupted/cancelled while awaiting the job. Never reported as completed. |
 
-### End-to-end timeout, cancellation, and single-job semantics
+### End-to-end timeout, cancellation, and worker lifecycle semantics
 
 - **One end-to-end deadline:** `--timeout-ms` starts when `HeadlessWorker.execute` begins and
   covers resource manifest validation, reading/hashing/parsing both decks, bootstrap, AI profile
@@ -135,15 +136,18 @@ Top-level fields include:
   exit after a timeout/cancellation or exceeds the parent's wall-clock budget, the parent must
   terminate that worker JVM and start a fresh JVM for another job. Process-kill/reaping/recovery
   supervision is not implemented in this module yet and remains follow-up work.
-- **One job per worker JVM:** a `HeadlessWorker` instance is single-use. Forge bootstrap, deck
-  resolution, and gameplay depend on process-global static state that is not reset. A second
-  `execute` call on the same instance, whether sequential or concurrent with the first, is
-  rejected immediately with `EXECUTION_FAILURE` (exit 4), `error.category =
-  worker-reuse-rejected`, `duration_ms = 0`, and no resources/bootstrap/game result; the rejected
-  call does not disturb the first job. Use a separate worker JVM for each job. Concurrent jobs in
-  one JVM and worker pools are not supported.
-- **CLI process:** one CLI invocation handles one request and exits; it does not serve multiple
-  jobs or reset Forge state.
+- **One execution per `HeadlessWorker` instance:** a `HeadlessWorker` instance accepts exactly one
+  execution. Sequential or concurrent reuse of that same instance is rejected immediately with
+  `EXECUTION_FAILURE` (exit 4), `error.category = worker-reuse-rejected`, `duration_ms = 0`, and no
+  resources/bootstrap/game result; the rejected call does not disturb the first job. The class
+  does **not** enforce a JVM-wide single-job restriction: multiple `HeadlessWorker` instances in
+  one JVM are not prevented from executing, and that execution model is not supported or
+  validated. Forge bootstrap, deck resolution, and gameplay depend on process-global static state
+  that is not reset between jobs, so callers embedding `HeadlessWorker` must provide process
+  isolation themselves. Worker pools are not supported.
+- **CLI process and isolation boundary:** one CLI invocation handles one request and exits. This
+  one-request-per-process lifecycle makes separate worker JVMs the intended isolation boundary; the
+  CLI does not serve multiple jobs or reset Forge global state.
 
 Timeout and cancellation are distinct from initialization failures and from genuine game-over
 results. Game draws (when Forge reports a draw) map to `COMPLETED` with `classification=DRAW`;
@@ -381,8 +385,11 @@ error (`unknown-option`); `--help` returned exit code 0 with usage as the first 
 
 - Two-player Commander proof only; no four-player pod, worker pool, multi-worker scheduling,
   retries, concurrent jobs in one JVM, persistence, telemetry, UI, or web API.
-- One worker instance handles exactly one job and one CLI process handles one request and exits;
-  separate worker JVMs are the isolation boundary and Forge process-global state is never reset.
+- One `HeadlessWorker` instance accepts exactly one execution, and reuse of that same instance is
+  rejected. The class does not enforce a JVM-wide single-job restriction, and multiple worker
+  instances in one JVM are not supported or validated. Callers embedding the worker must provide
+  process isolation themselves; one CLI process handles one request and exits, making separate
+  worker JVMs the intended isolation boundary. Forge process-global state is never reset.
 - Timeout/cancellation interruption is best-effort and cooperative; a running engine/game call
   may ignore interruption. The parent process is responsible for terminating an unresponsive
   worker JVM at a hard deadline. Process-kill/reaping/recovery supervision is not implemented yet
