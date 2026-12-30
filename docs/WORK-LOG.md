@@ -247,3 +247,35 @@ Owner review/merge decision for `m05/worker-two-four-player` PR to `develop` (do
 
 ### Limitations / safeguards
 No three-player/arbitrary count, pooling, process supervision, multi-job reuse, lifecycle change, seeding/timeout/cancellation/winner-classification change, Forge source/resource change, dependency change, schema version change, PR #34 edit, or merge. Metadata inference is intentionally conservative: malformed requests without all four seat-1/2 options and without any seat-3/4 option report `null` rather than guessing.
+
+## 2026-12-30 - Normalize NonStackingKWList entries (defensive Goldforge fix)
+
+**Agent:** Local coding agent
+
+**Branch:** `fix/m05-nonstacking-keyword-normalization` (new focused branch from PR #35 head `cc27cc173afb19b00f3307448b288c58a794896e`; PR #35 branch untouched)
+
+**Code commit:** `5e0adc6fea34c0924b7874589ecee189cbde60d2` (`fix(worker): normalize non-stacking keyword entries`)
+
+**Pull request:** https://github.com/cody15johnson/Goldforge/pull/36 (base `develop`; stacked on PR #35 until #35 merges; open, not merged)
+
+**Tasks:** M0.5.4 resource follow-up; GitHub #27/#32 to be updated with implementation/upstream-maintenance evidence.
+
+**Scope:** Only defensive whitespace normalization of `lists/NonStackingKWList.txt` entries loaded by `HeadlessBootstrap`; no manifest redesign, other resource validation, Forge source, `forge-gui/res`, lifecycle, process-isolation, or unrelated changes.
+
+### Findings / implementation
+- Confirmed M0.5 audit defect: real `forge-gui/res/lists/NonStackingKWList.txt` line 34 contains `Split Second ` (trailing space), causing `CardUtil.isStackingKeyword("Split Second") == true`.
+- `HeadlessBootstrap.loadNonStackingKeywords(ResourceManifest)` (package-private loader path extracted from `loadDynamicGameData`) now trims leading/trailing whitespace from each entry before adding to `CardUtil.NON_STACKING_LIST`; preserves internal whitespace; skips empty/whitespace-only and existing single-character entries; retains existing empty/`produced no keywords` `invalid-resource` errors. Bootstrap order/behavior otherwise unchanged.
+- Upstream investigation (read-only): `Card-Forge/forge` `master` `forge-gui/res/lists/NonStackingKWList.txt` line 34 is `Split Second `; Goldforge file matches upstream content after CRLF-to-LF normalization (SHA-256 `66c658bd0f7762a909b7598a202643af00da257bf3bb528d7892c978ba058fe4`; local CRLF hash `30cdec7f...`). No existing upstream issue/PR specifically fixes the trailing space; meta issue #3307 mentions future keyword-class replacement but not this line. Proposed upstream minimal edit is removing the trailing space; not submitted/pushed (awaits owner approval).
+- No Forge source or `forge-gui/res` files modified.
+
+### Tests actually run
+- Focused: `mvn -o -pl forge-worker -am test "-Dtest=goldforge.worker.NonStackingKeywordResourceTest" "-Dsurefire.failIfNoSpecifiedTests=false"` -> 4 tests, 0 failures/errors/skips, 0 Checkstyle violations, `BUILD SUCCESS` (47.728 s total; log `C:\Users\C15jo\AppData\Local\Temp\opencode\m052-worker-validation\mvn-nonstacking-focused-test.log`).
+- Full clean reactor: `mvn -o -pl forge-worker -am clean test` -> `BUILD SUCCESS`; `forge-worker` **78 tests** (prior 74 plus 4), 0 failures/errors/skips (suite 72.53 s, total 02:24 min); `forge-game` **23 tests**, 0 failures/errors/skips; 0 Checkstyle violations; log `C:\Users\C15jo\AppData\Local\Temp\opencode\m052-worker-validation\mvn-nonstacking-full-test.log`.
+- New `NonStackingKeywordResourceTest` (4): real resource via full bootstrap (`Split Second` normalized/classified non-stacking, `Flying`/`Lifelink` non-stacking, `Kicker` stacking); fixture edge space/tab trimming + internal whitespace preservation with classification checks; blank/whitespace-only lines skipped; whitespace-only file still `invalid-resource`/`produced no keywords`.
+- Environment: Windows 11, BellSoft LibericaJDK 17.0.21.1, Maven 3.9.16, offline, headless test JVM; local only, no CI.
+
+### Limitations / safeguards
+No CI; no fresh real-game CLI rerun (classification tested through actual bootstrap/resource and focused fixtures); no manifest/resource-content validation expansion, lifecycle/isolation change, Forge source/`forge-gui/res` edits, dependency changes, or merge. Defensive normalization remains even if upstream fix later lands.
+
+### Next
+Update #27 and #32 with implementation/validation and upstream-maintenance implication; owner review of PR #36 without merging. Broader M0.5 audit follow-ups remain separate pending approval.
