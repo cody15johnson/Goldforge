@@ -7,7 +7,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Project: Goldforge, based on the Card-Forge/Forge repository.
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
-- Current mode: source audit complete; runtime proof pending.
+- Current mode: minimal two- and four-player headless Commander worker proof exists on open PR #35 (not merged to `develop`); current-worker supervision audit completed; M0.5.3 orchestration/job-ledger design proposal added on `docs/m053-orchestration-job-ledger` and pending owner review; broader M0.5 runtime proofs pending.
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
@@ -25,19 +25,16 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 
 ## Shared task tracking
 
-GitHub Issues are disabled in this repository (create-issue API returned HTTP 410). Until the owner enables them, the canonical tickets are Markdown files linked from `docs/MILESTONE-0.5-BACKLOG.md`. Git commits and pull requests on `develop` are the shared communication channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from GitHub.
+GitHub Issues are enabled in this repository. Native issues are active task trackers (#27 and #31 are the relevant open issues for the M0.5.3 worker/supervision and orchestration work); the Markdown files under `docs/issues/` remain the detailed in-repository task specifications and collaboration records. Keep task records and corresponding GitHub issues synchronized for progress, decisions, blockers, and links. Git commits and pull requests on `develop` remain the shared review channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from Git.
 
 ## Latest verified checkpoint
 
-- Source-level audit reviewed Goldforge `develop`.
-- Forge has a headless simulation entry point at `forge-gui-desktop/src/main/java/forge/view/SimulateMatch.java`.
-- The existing runner executes its normal game loop sequentially; `simulateOffthreadGame()` currently returns `null`.
-- A Forge Flat Monte Carlo benchmark exists at `forge-gui-desktop/src/test/java/forge/ai/FlatMonteCarloBenchmark.java`, but it is not a substitute for a four-player Commander workload benchmark.
-- The runner has a default per-game timeout (120 seconds in the inspected source) and reports per-game elapsed time.
-- Forge has structured game events and an abstract `PlayerController` seam, but Goldforge-owned telemetry and controller integration remain to be proven.
-- Forge resources and initialization are substantially coupled to `forge-gui`; do not assume the module can simply be removed.
-- Forge Web is a useful local browser-service reference, not a ready-made Goldforge analytics UI.
-- No clean build, runtime simulation, local hardware benchmark, or concurrency test was executed during the source audit.
+- Open PR #35 (`m05/worker-two-four-player` -> `develop`, head `cc27cc173afb19b00f3307448b288c58a794896e`, **open/unmerged**) contains the single-request 2-or-4-seat `forge-worker` CLI with schema `goldforge.worker.result.v1`, exit codes `COMPLETED/0`, `INVALID_INPUT/2`, `INIT_FAILURE/3`, `EXECUTION_FAILURE/4`, `TIMEOUT/5`, `CANCELLED/6`, no persistence/dedupe/result-redelivery/pool/persistent multi-request mode, per-instance lifecycle guard only, and no Forge state reset. Last local validation on PR #35 head: `mvn -o -pl forge-worker -am clean test` -> 74 worker tests + 23 upstream `forge-game` tests passed, 0 failures/errors/skips; four-player seed-2001 fixtures reproduced across two fresh isolated JVMs on stable fields; two-player regression matched prior fields. No current-worker concurrency/pool or persistent-recovery validation exists yet.
+- Open PR #36 (`fix/m05-nonstacking-keyword-normalization` -> `m05/worker-two-four-player`, head `26f75ad20edc31f00e8f966fb7d90d45174c7b6c`, **open/unmerged**) is a separate layered worker fix; it was not modified or included in this design work.
+- Current-worker supervision audit completed and posted on GitHub: issue #27 evidence <https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8211851025> and issue #31 implications <https://github.com/cody15johnson/Goldforge/issues/31#issuecomment-8211856510>. Audit result: all 9 required supervision scenarios passed; one JVM per game, parent deadlines, process-tree kill/reap, fresh replacement, and sibling isolation worked in the tested Windows scope; all 10 worker PIDs were reaped; evidence manifest SHA-256 `c53b2444d3fa1515e591eac838f5805d6421c44f85720a1b97379280d7c9b349` (local temp evidence under `C:\Users\C15jo\AppData\Local\Temp\opencode\m053-supervision-validation\`). Critical finding: when a valid result was lost after worker completion but before parent capture, the current CLI left no durable `job_id`-keyed record, so completion could not be recovered or proven.
+- PR #33 (`m05/isolated-worker-proof`, **open/unmerged**) measured the older `forge-gui-desktop` `SimulateMatch` runner/persistent-worker prototype. Its throughput/memory findings are background context only, not validation of the current `forge-worker`.
+- M0.5.3 orchestration/job-ledger design proposal created at `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` covering Parts A–G (immutable job identity/inputs, durable lifecycle/crash boundaries, result durability/idempotency, parent supervision contract, retry/recovery policy, implementation comparison/boundary/observability, failure-injection matrix). Status is **proposal pending owner review**; no architecture decision is accepted and `docs/DECISIONS.md` was not changed. Recommended initial architecture: one local supervisor process with an embedded local SQLite ledger (proposed new dependency, requiring owner approval), filesystem evidence store, strict result validator, and Windows-first Job Object process controller. No code, schema, dependency, Forge source/resource, or PR #35/#36 changes were made for this design.
+- The design's unresolved owner decisions are listed in §10 of `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` (ledger technology/dependency, retry policy, unknown-completion semantics, retention, artifact/resource fingerprinting, acknowledgement semantics, job-id format, concurrency/resource budget, platform scope, failure mapping, cancellation-race rule, architecture acceptance).
 
 ## Current M0.5 work queue
 
@@ -53,39 +50,58 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 
 ## Latest session handoff
 
-**Date:** 2026-12-23  
-**Agent:** ChatGPT source-audit and task-definition session  
-**Branch updated:** `develop`  
-**Code changes:** None  
-**Runtime tests:** None  
-**Task records:** M0.5.1 through M0.5.8 created under `docs/issues/`.
+**Date:** 2026-12-30
+
+**Agent:** Local coding agent
+
+**Task(s):** M0.5.3 orchestration and durable job-ledger design; GitHub #27/#31 design summaries; task record/work-log/handoff updates
+
+**Branch:** `docs/m053-orchestration-job-ledger` (focused documentation branch from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; PR #35 and PR #36 untouched)
+
+**Commit:** documentation commit(s) on branch tip (see `git log`); no code commit
+
+**Working tree:** clean after commit/push
 
 ### Findings
-Source-level findings are summarized in `docs/MILESTONE-0.5-STATUS.md`. GitHub Issues are disabled, so Markdown task records are the canonical tickets until the repository owner enables Issues.
+- The current `forge-worker` computes one game and exits, but owns no durable job-keyed result record, acknowledgement, dedupe, or recovery. Losing stdout/`--output` before parent capture erases evidence of completion (audit scenario 9).
+- Durable accounting must live in a supervisor-owned ledger keyed by immutable `job_id`, with canonical input fingerprinting, attempt records, atomic single-result acceptance, and idempotent acknowledgement/redelivery.
+- Recommended initial architecture: single local supervisor + embedded local SQLite ledger (pending owner approval for the dependency) + filesystem evidence/artifact store + strict validator + Windows-first Job Object process controller. Fallback without new dependency: file-based ledger behind the same interfaces, with crash-consistency treated as a first-class tested subsystem.
+- The worker will not be changed for this initial layer: one fresh JVM per attempt, single-request CLI, `goldforge.worker.result.v1`, no persistent worker protocol, no worker-side persistence/acks/cancel RPC, no Forge state reset.
+- Recoverable at-least-once computation is paired with at-most-once accepted result recording; this is not an exactly-once execution claim. Accepted result states are `result_ready` and `acknowledged`; `failed`, `timed_out`, `cancelled`, and `completion_unknown` never imply a game result.
+- Duplicate submission with same `job_id` + canonical `input_fingerprint` is idempotent; same `job_id` with a different fingerprint is rejected without mutating original job. Duplicate identical result delivery is a no-op; conflicting result delivery is rejected/quarantined without overwriting the first authoritative result.
+- Acknowledgement loss is resolved by idempotent redelivery/ack, never by rerunning the game. Only proven not-started launch failures are automatically retryable in the initial policy; crashes/timeouts/cancellations/invalid output after start do not auto-retry. Deterministic seed rerun is reproduction evidence, not proof the original attempt completed.
+- Cancellation racing with clean completion resolves by durable commit order: a cleanly accepted result wins; emitted-but-unverified output after forced termination becomes `completion_unknown`, not `cancelled`/win/draw.
 
 ### Implemented
-- Added `AGENTS.md` with shared local/remote coding-agent rules.
-- Added this cross-agent handoff.
-- Added `docs/WORK-LOG.md`.
-- Added `docs/MILESTONE-0.5-STATUS.md`.
-- Added `docs/MILESTONE-0.5-BACKLOG.md` and eight task records under `docs/issues/`.
+- Added `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` (Parts A–G, state diagram, transition/crash-boundary tables, retry matrix, architecture comparison and recommendation, observability, migration path, 12 owner decisions, 22-case failure-injection test plan).
+- Updated `docs/issues/M0.5.3-isolated-workers.md` with the 2026-12-30 design session note.
+- Updated `docs/WORK-LOG.md` with a dated 2026-12-30 entry.
+- Updated this handoff.
 
 ### Tests run
-No Maven build, unit tests, headless games, hardware benchmark, or concurrency tests were run. This session inspected source through GitHub only.
+- Documentation-only change: no Maven tests, builds, worker runs, or runtime benchmarks were run for this design task; no CI validation claimed.
+- Validation commands (local): Markdown/document consistency checks, `git diff --check`, and `git diff --stat` against `origin/develop` (results recorded in the final session report and branch commit).
 
 ### Remaining
-Start M0.5.1 on the user's local development machine. Record the exact environment, build, deck fixtures, seeds, commands, outputs, and limitations.
+- Owner review of the design proposal and decisions in §10; do not treat any part as accepted until the owner approves and records a decision in `docs/DECISIONS.md`.
+- Owner review/merge decision for PR #35 and PR #36 (both open/unmerged; do not merge without owner approval; PR #36 builds on PR #35 branch).
+- After authorization, follow the first implementation sequence in §7.4 of the design: versioned job/result/ledger schema and validator with fake-process tests, ledger repository/atomic acceptance/ack, Windows process controller and local supervisor loop, startup recovery, then API/UI wiring.
+- M0.5.3 remains partial/open: 1/2/4-worker comparisons, throughput/memory scaling, persistence, safe no-loss/no-duplicate accounting, and recovery remain unimplemented.
 
 ### Blockers and risks
-- GitHub Issues are disabled at repository level; enable them in repository Settings if native issue tracking is desired.
-- Local runtime validation is required; source inspection cannot establish throughput or hardware needs.
-- Do not treat the 120-second per-game timeout as a runtime estimate.
+- No technical blocker to the design; implementation awaits owner direction on the §10 decisions (notably the proposed SQLite dependency vs zero-dependency file store).
+- Current worker has no external cancellation channel, durable result acknowledgment, attempt ID, or crash recovery; supervisor must own these externally.
+- `engine.revision` is caller-supplied metadata; binary/resource provenance and pinning must be defined before reproducibility claims.
+- PR #33 persistent-runner throughput/memory observations belong to the old `SimulateMatch` implementation and must not be used as current-worker capacity/baseline evidence.
 
-### Safeguards
-No application code, runtime configuration, dependencies, or Forge resources were changed. No performance figures were invented. Do not begin broad resource extraction or parallelization before a minimal proof and regression tests.
+### Safeguards / deliberately not changed
+- Documentation only: no supervisor, ledger, launcher, worker protocol/schema/lifecycle/timeout, dependency, Forge source/resource, or runtime code changes.
+- No edits, rebases, force-pushes, or merges involving PR #35 or PR #36; no merge to `develop`/`master`; no accepted decision added to `docs/DECISIONS.md`.
+- Old PR #33 evidence explicitly separated from current-worker evidence; no throughput/memory numbers invented for the current worker.
 
 ### Next action
-Have the local coding agent read `AGENTS.md`, `docs/AGENT-HANDOFF.md`, the backlog index, and M0.5.1. Run only the baseline scope first, then commit/push a focused branch and update the handoff.
+- Owner review of `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` and the §10 decisions; provide direction on ledger dependency and retry/recovery policies.
+- Post/verify design summary comments with document link on issues #27 and #31; then await authorization before any implementation.
 
 ## Handoff template
 
