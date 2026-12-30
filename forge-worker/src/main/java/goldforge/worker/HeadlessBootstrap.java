@@ -197,22 +197,29 @@ public final class HeadlessBootstrap {
             CardType.Constant.LOADED.set();
         }
 
+        loadNonStackingKeywords(manifest);
+    }
+
+    static void loadNonStackingKeywords(final ResourceManifest manifest) {
+        if (!CardUtil.NON_STACKING_LIST.isEmpty()) {
+            return;
+        }
+
+        final Path keywordFile = manifest.resolve("lists/NonStackingKWList.txt");
+        final List<String> lines = FileUtil.readFile(keywordFile.toFile());
+        if (lines.isEmpty()) {
+            throw new BootstrapException("invalid-resource",
+                    "NonStackingKWList.txt is empty: " + keywordFile);
+        }
+        for (final String line : lines) {
+            final String keyword = line.trim();
+            if (keyword.length() > 1) {
+                CardUtil.NON_STACKING_LIST.add(keyword);
+            }
+        }
         if (CardUtil.NON_STACKING_LIST.isEmpty()) {
-            final Path keywordFile = manifest.resolve("lists/NonStackingKWList.txt");
-            final List<String> lines = FileUtil.readFile(keywordFile.toFile());
-            if (lines.isEmpty()) {
-                throw new BootstrapException("invalid-resource",
-                        "NonStackingKWList.txt is empty: " + keywordFile);
-            }
-            for (final String line : lines) {
-                if (line.length() > 1) {
-                    CardUtil.NON_STACKING_LIST.add(line);
-                }
-            }
-            if (CardUtil.NON_STACKING_LIST.isEmpty()) {
-                throw new BootstrapException("invalid-resource",
-                        "NonStackingKWList.txt produced no keywords: " + keywordFile);
-            }
+            throw new BootstrapException("invalid-resource",
+                    "NonStackingKWList.txt produced no keywords: " + keywordFile);
         }
     }
 
