@@ -43,6 +43,8 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 **Agent:** Local coding agent
 **Branch:** `docs/m053-orchestration-job-ledger` (from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; docs-only; PR #35 and PR #36 untouched)
 **Tasks:** M0.5.3; GitHub #27/#31 (design summary comments)
+**Pull request:** https://github.com/cody15johnson/Goldforge/pull/37 (base `develop`; open/unmerged; first commit `6b77ee519f1`)
+**GitHub design summaries:** #27 https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8212065810 and #31 https://github.com/cody15johnson/Goldforge/issues/31#issuecomment-8212066252
 **Code changes:** None
 **Runtime validation:** Not performed (documentation-only design task); no builds, tests, or benchmarks run
 
@@ -67,10 +69,13 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 
 ### Validation actually run
 - Documentation-only; no Maven builds/tests or runtime validation were run.
-- Ran whitespace/diff checks and reviewed document structure/references; exact commands and results recorded in the session handoff/PR.
+- Environment: Windows 11, Python 3.15.2, Git for Windows.
+- `git diff --check` -> clean.
+- Local Python document validation -> pass: required Parts A–G, all 8 lifecycle states, required edge cases, and key terms present; both JSON example blocks parsed successfully.
+- `git diff --stat` against `origin/develop` -> 4 files changed (design doc + task record/work log/handoff; docs-only).
 
 ### Remaining / next
-- Owner review of the design proposal and §10 decisions (including whether to approve the SQLite dependency vs file-store fallback); no decision is accepted until recorded in `docs/DECISIONS.md`.
+- Owner review of the design proposal (PR #37) and §10 decisions (including whether to approve the SQLite dependency vs file-store fallback); no decision is accepted until recorded in `docs/DECISIONS.md`.
 - Implementation awaits authorization, starting with schema/validator/state tests and ledger repository, then Windows process controller/supervisor/recovery and the §8 failure-injection matrix.
 - M0.5.3 remains partial/open: 1/2/4-worker concurrency comparisons, current-worker throughput/memory scaling, persistence, recovery, and safe no-loss/no-duplicate proof are not implemented.
 

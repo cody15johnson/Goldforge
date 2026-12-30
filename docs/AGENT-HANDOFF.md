@@ -33,7 +33,7 @@ GitHub Issues are enabled in this repository. Native issues are active task trac
 - Open PR #36 (`fix/m05-nonstacking-keyword-normalization` -> `m05/worker-two-four-player`, head `26f75ad20edc31f00e8f966fb7d90d45174c7b6c`, **open/unmerged**) is a separate layered worker fix; it was not modified or included in this design work.
 - Current-worker supervision audit completed and posted on GitHub: issue #27 evidence <https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8211851025> and issue #31 implications <https://github.com/cody15johnson/Goldforge/issues/31#issuecomment-8211856510>. Audit result: all 9 required supervision scenarios passed; one JVM per game, parent deadlines, process-tree kill/reap, fresh replacement, and sibling isolation worked in the tested Windows scope; all 10 worker PIDs were reaped; evidence manifest SHA-256 `c53b2444d3fa1515e591eac838f5805d6421c44f85720a1b97379280d7c9b349` (local temp evidence under `C:\Users\C15jo\AppData\Local\Temp\opencode\m053-supervision-validation\`). Critical finding: when a valid result was lost after worker completion but before parent capture, the current CLI left no durable `job_id`-keyed record, so completion could not be recovered or proven.
 - PR #33 (`m05/isolated-worker-proof`, **open/unmerged**) measured the older `forge-gui-desktop` `SimulateMatch` runner/persistent-worker prototype. Its throughput/memory findings are background context only, not validation of the current `forge-worker`.
-- M0.5.3 orchestration/job-ledger design proposal created at `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` covering Parts A–G (immutable job identity/inputs, durable lifecycle/crash boundaries, result durability/idempotency, parent supervision contract, retry/recovery policy, implementation comparison/boundary/observability, failure-injection matrix). Status is **proposal pending owner review**; no architecture decision is accepted and `docs/DECISIONS.md` was not changed. Recommended initial architecture: one local supervisor process with an embedded local SQLite ledger (proposed new dependency, requiring owner approval), filesystem evidence store, strict result validator, and Windows-first Job Object process controller. No code, schema, dependency, Forge source/resource, or PR #35/#36 changes were made for this design.
+- M0.5.3 orchestration/job-ledger design proposal added on branch `docs/m053-orchestration-job-ledger` (PR #37 -> `develop`, https://github.com/cody15johnson/Goldforge/pull/37, **open/unmerged**, first commit `6b77ee519f1`) at `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` covering Parts A–G (immutable job identity/inputs, durable lifecycle/crash boundaries, result durability/idempotency, parent supervision contract, retry/recovery policy, implementation comparison/boundary/observability, failure-injection matrix). Status is **proposal pending owner review**; no architecture decision is accepted and `docs/DECISIONS.md` was not changed. Recommended initial architecture: one local supervisor process with an embedded local SQLite ledger (proposed new dependency, requiring owner approval), filesystem evidence store, strict result validator, and Windows-first Job Object process controller. Design summaries posted on issues #27 (<https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8212065810>) and #31 (<https://github.com/cody15johnson/Goldforge/issues/31#issuecomment-8212066252>). No code, schema, dependency, Forge source/resource, or PR #35/#36 changes were made for this design.
 - The design's unresolved owner decisions are listed in §10 of `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` (ledger technology/dependency, retry policy, unknown-completion semantics, retention, artifact/resource fingerprinting, acknowledgement semantics, job-id format, concurrency/resource budget, platform scope, failure mapping, cancellation-race rule, architecture acceptance).
 
 ## Current M0.5 work queue
@@ -56,9 +56,9 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 
 **Task(s):** M0.5.3 orchestration and durable job-ledger design; GitHub #27/#31 design summaries; task record/work-log/handoff updates
 
-**Branch:** `docs/m053-orchestration-job-ledger` (focused documentation branch from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; PR #35 and PR #36 untouched)
+**Branch:** `docs/m053-orchestration-job-ledger` (focused documentation branch from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; PR #37 open/unmerged; PR #35 and PR #36 untouched)
 
-**Commit:** documentation commit(s) on branch tip (see `git log`); no code commit
+**Commit:** first docs commit `6b77ee519f1`; follow-up doc-link commit at branch tip (see `git log`); no code commit
 
 **Working tree:** clean after commit/push
 
@@ -77,14 +77,18 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 - Updated `docs/issues/M0.5.3-isolated-workers.md` with the 2026-12-30 design session note.
 - Updated `docs/WORK-LOG.md` with a dated 2026-12-30 entry.
 - Updated this handoff.
+- Opened PR #37 (https://github.com/cody15johnson/Goldforge/pull/37) and posted design summaries on issues #27 (<https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8212065810>) and #31 (<https://github.com/cody15johnson/Goldforge/issues/31#issuecomment-8212066252>).
 
 ### Tests run
 - Documentation-only change: no Maven tests, builds, worker runs, or runtime benchmarks were run for this design task; no CI validation claimed.
-- Validation commands (local): Markdown/document consistency checks, `git diff --check`, and `git diff --stat` against `origin/develop` (results recorded in the final session report and branch commit).
+- Local environment: Windows 11, Python 3.15.2, Git for Windows.
+- `git diff --check` -> clean (no whitespace errors).
+- Local Python document validation script -> pass: required Parts A–G, all 8 lifecycle states, all required edge cases, and key terms present; 2 JSON example blocks parsed successfully.
+- `git diff --stat` against `origin/develop` -> 4 files changed (design doc + task record/work log/handoff; docs-only).
 
 ### Remaining
-- Owner review of the design proposal and decisions in §10; do not treat any part as accepted until the owner approves and records a decision in `docs/DECISIONS.md`.
-- Owner review/merge decision for PR #35 and PR #36 (both open/unmerged; do not merge without owner approval; PR #36 builds on PR #35 branch).
+- Owner review of the design proposal, PR #37, and decisions in §10; do not treat any part as accepted until the owner approves and records a decision in `docs/DECISIONS.md`.
+- Owner review/merge decision for PR #35, PR #36, and PR #37 (all open/unmerged; do not merge without owner approval; PR #36 builds on PR #35 branch).
 - After authorization, follow the first implementation sequence in §7.4 of the design: versioned job/result/ledger schema and validator with fake-process tests, ledger repository/atomic acceptance/ack, Windows process controller and local supervisor loop, startup recovery, then API/UI wiring.
 - M0.5.3 remains partial/open: 1/2/4-worker comparisons, throughput/memory scaling, persistence, safe no-loss/no-duplicate accounting, and recovery remain unimplemented.
 
@@ -100,8 +104,8 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 - Old PR #33 evidence explicitly separated from current-worker evidence; no throughput/memory numbers invented for the current worker.
 
 ### Next action
-- Owner review of `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` and the §10 decisions; provide direction on ledger dependency and retry/recovery policies.
-- Post/verify design summary comments with document link on issues #27 and #31; then await authorization before any implementation.
+- Owner review of `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` (PR #37) and the §10 decisions; provide direction on ledger dependency and retry/recovery policies.
+- Await authorization before any implementation; design summary comments are posted on issues #27 and #31.
 
 ## Handoff template
 
