@@ -5,11 +5,12 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 ## Current project state
 
 - Project: Goldforge, based on the Card-Forge/Forge repository.
-- Active integration branch: `develop`.
-- Clean upstream reference: `forge-upstream` mirrors `Card-Forge/forge` `master` at `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` (verified 2026-12-31); see `docs/REPOSITORY-GOVERNANCE.md`.
+- Production/release branch: `master` (also remains the GitHub default).
+- Testing/integration branch: `develop`.
+- Clean upstream reference (reference-only): `forge-upstream` mirrors `Card-Forge/forge` `master` at `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` (verified 2026-12-31); see `docs/REPOSITORY-GOVERNANCE.md`.
 - Current milestone: M0.5 — architecture proof-of-concept.
 - Current mode: source audit complete; runtime proofs exist on unmerged PR branches but are not integrated; M0.5 is **not complete**.
-- Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
+- Branch governance: `master` is production, `develop` is testing/integration, and `forge-upstream` is the clean upstream reference. No `main` migration is planned.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
 
@@ -110,7 +111,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 - Existing M0.5.3 PR #37 branch/work was not altered.
 
 ### Next action
-Owner reviews PR #40 and proposal issue #41; preserve existing M0.5 branches/PRs. Next monthly sync check follows `docs/REPOSITORY-GOVERNANCE.md` without auto-merging into `develop`/`main`/`master`.
+Owner reviews PR #40; preserve existing M0.5 branches/PRs. Next monthly sync check follows `docs/REPOSITORY-GOVERNANCE.md` and updates only `forge-upstream`; selected upstream changes require a separate reviewed PR to `develop`.
 
 ## Handoff template
 
