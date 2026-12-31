@@ -262,3 +262,25 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 - Branch comparison after reconciliation: `docs/governance-and-forge-upstream` is 15 commits ahead of `develop`, 0 behind; the merge base is the current `develop` SHA.
 - Documentation-only. No Maven build, runtime simulation, worker test, Gate 1/Gate 2 test, SQLite runtime test, or Windows containment test was run.
 - No PR #40 merge, production promotion, branch protection change, workflow/automation change, force-push, or history rewrite was performed.
+
+
+## 2026-12-31 — PR #40 final documentation reconciliation review
+
+**Agent:** ChatGPT  
+**PR:** #40, branch `docs/governance-and-forge-upstream` → `develop`  
+**Task type:** Documentation reconciliation/review only
+
+### Owner direction
+- The owner confirmed that ChatGPT project guidelines already live in the ChatGPT Project instructions; a duplicate repository file is unnecessary.
+- The owner accepted the remaining PR #40 reconciliation recommendations: canonical root-level documentation, desktop-first preference clarification, and current-state/history corrections.
+
+### Changes in this review
+- Restored the strongly preferred polished desktop experience as the preferred initial product experience; final UI technology, runtime boundary, installer, and updater remain unresolved. Browser deployment remains exploratory.
+- Clarified that M0.5 source/dependency/resource audit work is not equivalent to completing the combined #26/#32 review or approving the foundation boundary.
+- Updated repository governance to identify PR #40 as reconciled and PR #38 as superseded, and to explain that no duplicate ChatGPT guidelines or parallel `docs/product/` document set is required.
+- Updated the agent handoff to warn against merging PR #38 independently.
+
+### Validation and limits
+- Final commit SHA, branch comparison, PR checks, and PR #38 closure must be recorded only after those actions are independently confirmed.
+- Documentation-only. No source code, build files, dependencies, runtime behavior, branches/default settings/protections, workflows, releases, or production state changed.
+- No PR was merged. PR #40 remains subject to owner approval.
