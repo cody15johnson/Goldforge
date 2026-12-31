@@ -8,7 +8,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Active integration branch: `develop`.
 - Current milestone: M0.5 — architecture proof-of-concept.
 - Current mode: minimal two- and four-player headless Commander worker proof exists on open PR #35 (not merged to `develop`); current-worker supervision audit completed; M0.5.3 orchestration/job-ledger design is at revision 3 on `docs/m053-orchestration-job-ledger` (PR #37) for owner review. The owner approved only SQLite as the architectural direction for the authoritative ledger/accepted-result store (D-008, 2026-12-31); no dependency, packaging, process controller, snapshot tooling, or implementation is authorized. Broader M0.5 runtime proofs pending.
-- Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
+- Deployment direction: a polished desktop application is strongly preferred for the initial experience; browser deployment remains exploratory pending the runtime/UI-engine audit. Keep the core local-first; no browser-first or hosted-service architecture is approved.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
 
