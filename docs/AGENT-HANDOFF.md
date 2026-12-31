@@ -67,39 +67,50 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 
 ## Latest session handoff
 
-**Date:** 2026-12-23  
-**Agent:** ChatGPT source-audit and task-definition session  
-**Branch updated:** `develop`  
-**Code changes:** None  
-**Runtime tests:** None  
-**Task records:** M0.5.1 through M0.5.8 created under `docs/issues/`.
+**Date:** 2026-12-31
+**Agent:** OpenCode local agent
+**Task(s):** Product/governance documentation; clean upstream reference branch; issue/PR reconciliation
+**Branch:** `docs/governance-and-forge-upstream` (from `origin/develop` `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`)
+**PR:** #40 to `develop` (open, unmerged; owner approval required)
+**Commit:** `91797ae1d269885e9d14143f0b12a6a863eecd56` plus follow-up docs update on the same branch
+**Working tree:** clean after validation/commit
+**Code changes:** None (documentation/governance only)
+**Runtime tests:** None; no Maven build, headless game, benchmark, concurrency, or live workflow/automation test was run (not applicable to documentation/branch-governance scope)
 
 ### Findings
-Source-level findings are summarized in `docs/MILESTONE-0.5-STATUS.md`. GitHub Issues were disabled at that time (create-issue API returned HTTP 410), so Markdown task records were canonical; Issues are now enabled and native GitHub Issues are the active trackers with the Markdown records retained as detailed specifications.
+- No local or remote `main` branch exists; GitHub default branch is `master`, which contains Goldforge documentation commits and is not a clean upstream mirror. Recorded for owner decision, not changed.
+- Verified upstream `Card-Forge/forge` default `master` at `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` (tree `e03e7057005d795aad0c5d1faebd7d5c16c61df1`); latest release checked `forge-2.0.16` (tag commit `583714b8bfbd9cb04f8bc39ad95861190caf7691`).
+- No branch protections or rulesets exist; repository default workflow token permission is read. Upstream-sync automation evaluated but not enabled; manual procedure is authoritative.
+- Existing open PRs (#3, #6, #7, #8, #33, #34, #35, #36, #37) remain unmerged with unchanged bases; #40 was opened for governance. Existing issues mapped in `docs/REPOSITORY-GOVERNANCE.md` section 8; governance-link comments added to #1, #2, #4, #21, #25, #29, #32; proposal issue #41 created for owner decisions.
 
 ### Implemented
-- Added `AGENTS.md` with shared local/remote coding-agent rules.
-- Added this cross-agent handoff.
-- Added `docs/WORK-LOG.md`.
-- Added `docs/MILESTONE-0.5-STATUS.md`.
-- Added `docs/MILESTONE-0.5-BACKLOG.md` and eight task records under `docs/issues/`.
+- Created `forge-upstream` at exact upstream commit/tree and pushed `origin/forge-upstream`; verified empty diff, exact remote SHA, no Goldforge-specific files. Local branch tracks `origin/forge-upstream`.
+- Added/updated `docs/PRODUCT-VISION.md`, `docs/PROJECT-VISION.md` (pointer), `docs/ROADMAP.md`, `docs/FEATURE-CATALOG.md`, `docs/SCOPE.md`, `docs/DECISIONS.md` (D-001–D-008 preserved/included; D-009/D-010 added), `docs/REPOSITORY-GOVERNANCE.md`, `docs/AGENT-HANDOFF.md`, and `docs/WORK-LOG.md`.
 
-### Tests run
-No Maven build, unit tests, headless games, hardware benchmark, or concurrency tests were run. This session inspected source through GitHub only.
+### Tests run / validation
+- Verified `forge-upstream` commit/tree and `origin/forge-upstream` SHA equal `upstream/master`; `git diff --stat upstream/master forge-upstream` empty; upstream branch/release via `git ls-remote` and GitHub API.
+- Checked relative Markdown links across changed docs: no broken local links; no replacement characters.
+- `git diff --check`: clean; working tree clean after commit.
+- No runtime/build tests performed; do not claim code or workflow behavior was validated.
 
 ### Remaining
-Start M0.5.1 on the user's local development machine. Record the exact environment, build, deck fixtures, seeds, commands, outputs, and limitations.
+- Owner review and approval of PR #40; do not merge without approval.
+- Owner decisions in proposal issue #41: default-branch/`main` transition, protections/rulesets, sync automation, M0.5 native tracking gaps.
+- Continue existing M0.5 work on its branches/PRs; governance docs do not authorize M0.5.3 Gate 1 or implementation.
+- Run monthly upstream sync per `docs/REPOSITORY-GOVERNANCE.md` and record in the sync log/issue #29.
 
 ### Blockers and risks
-- GitHub Issues were disabled during that session; they are now enabled (noted above), so this is historical rather than a current blocker.
-- Local runtime validation is required; source inspection cannot establish throughput or hardware needs.
-- Do not treat the 120-second per-game timeout as a runtime estimate.
+- `master`/`main` discrepancy and absent branch protections are unresolved owner decisions; automation cannot safely be enabled yet.
+- D-008 SQLite decision text was copied from unmerged PR #37 context at owner direction; preserve/merge-order conflict with PR #37's `docs/DECISIONS.md` addition must be reconciled by reviewers (no implementation/dependency approved).
+- No runtime validation was needed/performed; do not infer runtime behavior from governance docs.
 
-### Safeguards
-No application code, runtime configuration, dependencies, or Forge resources were changed. No performance figures were invented. Do not begin broad resource extraction or parallelization before a minimal proof and regression tests.
+### Safeguards / deliberately not changed
+- Did not modify `master`, `develop`, existing feature branches, tags, PR bases, default branch, protections/rulesets, or workflow files.
+- Did not create `main`, merge PRs, force-push/reset shared branches, add dependencies, change application/worker/runtime code, or implement M0.5.3.
+- Existing M0.5.3 PR #37 branch/work was not altered.
 
 ### Next action
-Have the local coding agent read `AGENTS.md`, `docs/AGENT-HANDOFF.md`, the backlog index, and M0.5.1. Run only the baseline scope first, then commit/push a focused branch and update the handoff.
+Owner reviews PR #40 and proposal issue #41; preserve existing M0.5 branches/PRs. Next monthly sync check follows `docs/REPOSITORY-GOVERNANCE.md` without auto-merging into `develop`/`main`/`master`.
 
 ## Handoff template
 

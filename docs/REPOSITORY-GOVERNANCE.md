@@ -107,7 +107,7 @@ The previous local `upstream/master` tracking ref was stale (`46d1d06b77f`); it 
 3. **Branch protection first:** configure a ruleset/branch protection policy for `forge-upstream` (and ideally `develop`/eventual `main`) so only the approved automation identity or owner can update the mirror, with audit trail; ensure the automation cannot bypass protections on integration/release branches.
 4. **Workflow hygiene:** trigger only via explicit `workflow_dispatch` and/or a reviewed schedule; pin third-party actions to immutable commit SHAs; use `GITHUB_TOKEN` with `permissions: contents: read` by default and only the minimum write step; concurrency group to prevent overlapping syncs; no `pull_request_target`/untrusted code execution; log only public SHAs/refs.
 5. **Verification and rollback:** test in a fork or non-production branch first; after each run verify `origin/forge-upstream` SHA/tree equals upstream and no other refs changed; record sync row/issue comment; fail loudly and leave `forge-upstream` untouched on verification failure. Keep the manual procedure as fallback.
-6. **Owner approval:** explicit decision on default-branch migration and credential/protection setup is required before enabling any workflow. Until then, the manual procedure is authoritative and automation remains **not enabled**.
+6. **Owner approval:** explicit decision on default-branch migration and credential/protection setup is required before enabling any workflow. Until then, the manual procedure is authoritative and automation remains **not enabled**. Governance transition/protection/automation follow-up is tracked as a proposal in issue #41 (not implementation authorization).
 
 ## 5. PR, review, and release expectations
 
@@ -155,3 +155,23 @@ If a planned deviation has no entry yet, add it before or with the integrating P
 - **Issues and PRs:** use native GitHub Issues for task tracking; keep Markdown task records synchronized where they remain detailed specifications. Do not close/delete historical issues or create duplicate issues. Link governance docs and record status/evidence/decisions in the relevant issue/PR.
 - **Work log/handoff:** update `WORK-LOG.md` and `AGENT-HANDOFF.md` for substantial work sessions with branch, commit SHA, exact commands/tests/environment, results, limitations, blockers, and next steps.
 - **Roadmap maintenance:** mark work complete only when acceptance criteria and evidence exist; keep incomplete/pending work visibly incomplete. Revisit monthly sync maintenance and roadmap assumptions as evidence arrives, with owner review.
+
+## 8. Initial issue and PR reconciliation (2026-12-31)
+
+This reconciliation is informational and does not close/reopen issues, change PR bases, or authorize scope. Existing historical trackers were preserved and relevant issues received governance-doc link comments (#1, #2, #4, #21, #25, #29, #32).
+
+| Roadmap area | Existing issues / PRs | Reconciliation notes |
+|---|---|---|
+| M1 — Foundation and Forge Integration | M0.5 issue/PR trackers (#3, #5, #6, #7, #8, #12, #16, #17, #20–#32, #33–#37); #24 regression; #26 foundation audit; #27 headless proof; #29 sync; #32 upstream risk | Broadly tracked. Some M0.5 specifications (for example M0.5.4 resource inventory, M0.5.5 engine adapter, M0.5.8 local browser service) exist mainly as Markdown task records/PR evidence rather than dedicated native issues; do not duplicate existing PR/issue coverage. Owner decision on adding native trackers is in #41. |
+| M2 — Deck Management and Simulation | #1 (deck epic), #4 and #28 (optional local play), #18 (goldfish), #12/#24/#27/#31 (telemetry/regression/headless/workspace), PRs #3/#6/#8/#33–#37 | Tracked, mostly as long-term/M0.5 work; no M2 implementation authorized by governance. #1 is also relevant to M3/M4. |
+| M3 — Deck Analysis and Recommendations | #1, #11, #13, #14, #15, #16, #17, #18 | Tracked as research/design or long-term epic; evidence/analysis work depends on M1/M2 foundations. |
+| M4 — Recommendation and Optimization Engine | #1, #2, #11, #13, #14, #15, #30 | Tracked; collection-aware work is #2, variant testing #14, statistics #15, AI evaluation #30. No implementation authorized. |
+| M5 — Application Experience and Distribution | #4, #10, #28, #31; M0.5.8 task record | UX/reference and local-service/workspace research exist; packaging/installer/updater and final deployment selection lack dedicated native implementation issue. Tracked as future direction/D-003, with governance transition in #41. |
+| M6 — Format Expansion and Advanced Capabilities | #9, #19, #20, #30; Forge mode audit/#32 | Research/exploratory only. Additional formats, limited/draft, external sources (Scryfall/Archidekt/Moxfield), and alternate-engine migration are deferred/exploratory and intentionally have no implementation issue yet. |
+| Cross-cutting governance / maintenance | #29 (upstream synchronization), #32 (upstream-risk audit), #41 (new proposal: default-branch/protection/automation/tracking transition) | #29 remains the sync/process research tracker and monthly sync record location; #41 is the only new issue created by this reconciliation and is explicitly a proposal requiring owner decisions. |
+
+**Obsolete/superseded existing issues:** none identified for closure. Older M0.5 issues/PRs remain historical/in-progress records even where newer designs supersede parts of their proposals (for example M0.5.3 work on PRs #33–#37). Do not close/delete them without owner action.
+
+**Open PRs at audit (all unmerged, bases unchanged):** #3, #6, #7, #8, #33, #34, #35, #36, #37. Governance PR #40 is open to `develop` for review and was not merged during this work.
+
+**Documentation cross-links added to issues:** #1, #2, #4, #21, #25, #29, #32 (governance links and current classification/scope); issue #41 created as proposal. No missing M0.5 tracking gap was duplicated as a new issue.
