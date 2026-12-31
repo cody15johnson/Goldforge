@@ -5,7 +5,7 @@
 ## Current state (2026-12-31)
 
 - **Milestone 0.5 — Architecture proof of concept** is in progress and is **not complete**.
-  - Source audit is complete; runtime evidence remains open/unmerged on feature branches.
+  - The read-only source/dependency/resource audit work has been performed, but the combined #26/#32 review, disposition of findings, and owner-approved foundation boundary remain open. Runtime proofs remain on unmerged feature branches; reported evidence must not be treated as integrated.
   - M0.5.1 baseline and result-classification work: PRs #3, #6, and #8 are open/unmerged; follow-up issue #5 tracks timeout/draw classification and failure exit codes.
   - M0.5.2 benchmark evidence: PR #7 is open/unmerged.
   - M0.5.3 isolated workers/orchestration: PR #33 (older runner proof), PR #34 (minimal headless worker module), PR #35 (single-request two-/four-player worker), and PR #36 (layered keyword-normalization fix) remain open/unmerged. PR #37's revision 3 orchestration/job-ledger design was merged into `develop` on 2026-12-31 (merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`); the design is integrated, but implementation remains unapproved and unimplemented.
@@ -118,9 +118,9 @@ Each milestone is **Proposed** until the owner approves it. Dependencies are seq
 
 ### Milestone 5 — Application Experience and Distribution
 
-**Status:** Proposed; desktop is the long-term target, browser deployment remains exploratory.
+**Status:** Proposed; a polished desktop application is strongly preferred for the initial experience. Browser deployment remains exploratory.
 
-**Objective:** Deliver a polished, local-first desktop application that makes simulations, analysis, and recommendations understandable and installable.
+**Objective:** Deliver the preferred initial desktop experience as a polished, local-first application that makes simulations, analysis, and recommendations understandable and installable. The UI technology, runtime boundary, installer, and updater remain unresolved until supported by foundation and packaging evidence.
 
 **Key work and dependencies:**
 - Application shell, navigation, experiment/run workspace, responsive progress/status, result review, and UX principles informed by research (#10, #31).
