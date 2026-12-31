@@ -79,7 +79,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 **Runtime tests:** None; no Maven build, headless game, benchmark, concurrency, or live workflow/automation test was run (not applicable to documentation/branch-governance scope)
 
 ### Findings
-- No local or remote `main` branch exists; GitHub default branch is `master`, which contains Goldforge documentation commits and is not a clean upstream mirror. Recorded for owner decision, not changed.
+- At the time of the initial governance audit, no local or remote `main` branch existed and GitHub default was `master`. Owner decision D-011 now confirms `master` as production/default; no migration is planned.
 - Verified upstream `Card-Forge/forge` default `master` at `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` (tree `e03e7057005d795aad0c5d1faebd7d5c16c61df1`); latest release checked `forge-2.0.16` (tag commit `583714b8bfbd9cb04f8bc39ad95861190caf7691`).
 - No branch protections or rulesets exist; repository default workflow token permission is read. Upstream-sync automation evaluated but not enabled; manual procedure is authoritative.
 - Existing open PRs (#3, #6, #7, #8, #33, #34, #35, #36, #37) remain unmerged with unchanged bases; #40 was opened for governance. Existing issues mapped in `docs/REPOSITORY-GOVERNANCE.md` section 8; governance-link comments added to #1, #2, #4, #21, #25, #29, #32; proposal issue #41 created for owner decisions.
@@ -96,18 +96,18 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 
 ### Remaining
 - Owner review and approval of PR #40; do not merge without approval.
-- Owner decisions in proposal issue #41: default-branch/`main` transition, protections/rulesets, sync automation, M0.5 native tracking gaps.
+- Remaining follow-ups in issue #41: protections/rulesets, sync automation, and M0.5 native tracking gaps. Branch roles are approved in D-011.
 - Continue existing M0.5 work on its branches/PRs; governance docs do not authorize M0.5.3 Gate 1 or implementation.
 - Run monthly upstream sync per `docs/REPOSITORY-GOVERNANCE.md` and record in the sync log/issue #29.
 
 ### Blockers and risks
-- `master`/`main` discrepancy and absent branch protections are unresolved owner decisions; automation cannot safely be enabled yet.
+- Branch roles are settled; branch protections/rulesets remain unconfigured, so automation is not enabled.
 - D-008 SQLite decision text was copied from unmerged PR #37 context at owner direction; preserve/merge-order conflict with PR #37's `docs/DECISIONS.md` addition must be reconciled by reviewers (no implementation/dependency approved).
 - No runtime validation was needed/performed; do not infer runtime behavior from governance docs.
 
 ### Safeguards / deliberately not changed
 - Did not modify `master`, `develop`, existing feature branches, tags, PR bases, default branch, protections/rulesets, or workflow files.
-- Did not create `main`, merge PRs, force-push/reset shared branches, add dependencies, change application/worker/runtime code, or implement M0.5.3.
+- Did not merge PRs, force-push/reset shared branches, add dependencies, change application/worker/runtime code, or implement M0.5.3.
 - Existing M0.5.3 PR #37 branch/work was not altered.
 
 ### Next action
