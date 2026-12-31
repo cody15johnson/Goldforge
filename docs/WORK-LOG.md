@@ -259,6 +259,6 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 
 ### Validation and limits
 - GitHub metadata confirms PR #33, #34, #35, #36 remain open/unmerged; PR #37 is merged; PR #40 remains open/unmerged.
-- Branch comparison after reconciliation: `docs/governance-and-forge-upstream` is 12 commits ahead of `develop`, 0 behind; the merge base is the current `develop` SHA.
+- Branch comparison after reconciliation: `docs/governance-and-forge-upstream` is 15 commits ahead of `develop`, 0 behind; the merge base is the current `develop` SHA.
 - Documentation-only. No Maven build, runtime simulation, worker test, Gate 1/Gate 2 test, SQLite runtime test, or Windows containment test was run.
 - No PR #40 merge, production promotion, branch protection change, workflow/automation change, force-push, or history rewrite was performed.
