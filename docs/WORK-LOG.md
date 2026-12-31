@@ -84,3 +84,29 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 **Documentation updated:** `docs/REPOSITORY-GOVERNANCE.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md` (D-011), and `docs/AGENT-HANDOFF.md`. Proposal issue #41 is being narrowed to the remaining questions of branch protections/rulesets, upstream-sync automation, and native tracking gaps.
 
 **Boundaries:** No branches, default-branch settings, protections, workflows, PR bases, tags, or release state were changed. No PR was merged and no production release was authorized. Existing PR #40 remains open for review.
+
+
+## 2026-12-31 — PR #37 merged; PR #40 documentation reconciliation
+
+**Agent:** ChatGPT
+**Integration branch:** `develop`
+**PR #37:** merged by owner approval; merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`.
+**PR #40:** remains open/unmerged; branch `docs/governance-and-forge-upstream`.
+
+### Findings
+- PR #37 revision 3 was merged into `develop`; its design and D-008 are now integrated documentation. SQLite approval remains architectural direction only, not dependency, packaging, Gate 1, or runtime implementation authorization.
+- PR #40 had diverged from the updated `develop` because both PRs changed `docs/DECISIONS.md`, `docs/AGENT-HANDOFF.md`, `docs/WORK-LOG.md`, and `docs/issues/M0.5.3-isolated-workers.md`.
+- The PR #40 branch contained stale statements that PR #37 was still open and that the SQLite decision was copied from an unmerged PR. Those were corrected; the M0.5.3 task record now retains the merged revision 3 evidence/history from `develop`.
+
+### Reconciliation
+- Brought the current `develop` history into the PR #40 branch with a merge commit, preserving PR #40's existing history and the #37 merge parent.
+- Preserved the PR #40 product vision, roadmap, feature catalog, scope, repository governance, and project-vision compatibility pointer.
+- Preserved D-008 from merged `develop` and PR #40's approved D-009/D-010/D-011 governance decisions.
+- Updated roadmap/catalog status to reflect PR #37 merged and removed the obsolete proposal to migrate to `main`; the approved branch model remains `master` / `develop` / `forge-upstream`.
+- Updated the current handoff and work log; appended a current-state note to repository governance while retaining its earlier audit snapshot as history.
+- Updated the M0.5.3 issue record's current status; retained the detailed revision 3 findings and prior revision history.
+
+### Validation and limits
+- GitHub PR/branch metadata was refreshed before reconciliation. PR #33, #34, #35, #36 remain open/unmerged; PR #37 is merged; PR #40 remains open/unmerged.
+- This is documentation-only. No Maven build, runtime simulation, worker test, Gate 1/Gate 2 test, SQLite runtime test, or Windows containment test was run.
+- No PR #40 merge, production promotion, branch protection change, workflow/automation change, force-push, or history rewrite was performed.

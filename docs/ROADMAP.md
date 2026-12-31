@@ -8,7 +8,7 @@
   - Source audit is complete; runtime evidence remains open/unmerged on feature branches.
   - M0.5.1 baseline and result-classification work: PRs #3, #6, and #8 are open/unmerged; follow-up issue #5 tracks timeout/draw classification and failure exit codes.
   - M0.5.2 benchmark evidence: PR #7 is open/unmerged.
-  - M0.5.3 isolated workers/orchestration: PR #33 (older runner proof), PR #34 (minimal headless worker module), PR #35 (single-request two-/four-player worker), and PR #36 (layered keyword-normalization fix) are open/unmerged; PR #37 contains the revision 3 orchestration/job-ledger design, also open/unmerged.
+  - M0.5.3 isolated workers/orchestration: PR #33 (older runner proof), PR #34 (minimal headless worker module), PR #35 (single-request two-/four-player worker), and PR #36 (layered keyword-normalization fix) remain open/unmerged. PR #37's revision 3 orchestration/job-ledger design was merged into `develop` on 2026-12-31 (merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`); the design is integrated, but implementation remains unapproved and unimplemented.
   - M0.5.4–M0.5.8 have Markdown task specifications and open linked research/design issues; implementation proofs are not complete.
   - No M0.5 workstream or proposed milestone below is claimed complete.
 - **Branches:** `master` is the Goldforge production/release branch; `develop` is the testing and integration branch; `forge-upstream` is the clean Card-Forge/forge reference branch created 2026-12-31. `master` remains the default branch; no `main` migration is planned (see [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md)).

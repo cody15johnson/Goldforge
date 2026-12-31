@@ -17,7 +17,7 @@ Status labels are direction, not a promise of scope or schedule. Any implementat
 | Capability / area | Classification | Basis / existing record | Notes and boundaries |
 |---|---|---|---|
 | Commander-first deck testing and analysis | Core | D-002; #21; [`PRODUCT-VISION.md`](PRODUCT-VISION.md) | Initial format focus. Keep format-specific rules behind format-aware boundaries; do not assume Commander rules everywhere. |
-| Headless AI-vs-AI simulation (two-player and four-player Commander pods) | Core | D-001, D-002; #21, #25, #27; M0.5 | Preserve multi-seat game rules; M0.5 proofs are incomplete and unmerged. |
+| Headless AI-vs-AI simulation (two-player and four-player Commander pods) | Core | D-001, D-002; #21, #25, #27; M0.5 | Preserve multi-seat game rules; M0.5 runtime proofs remain incomplete; PR #37's orchestration design is merged documentation, while worker implementation PRs remain open. |
 | Goldfish consistency testing | Core | Existing project vision; #18 | Measure opening hands, mulligans, land drops, color access, ramp timing, and development. Keep goldfish results separate from full-game win rates and matchups. |
 | Configurable, reproducible experiments | Core | D-006; #14, #17; [`ARCHITECTURE.md`](ARCHITECTURE.md) | Record immutable deck versions, engine/card-data versions, AI/controller configuration, seeds, seats, opponents, rules settings, and experiment configuration. |
 | Simulation history, per-game records, and reproducibility metadata | Core | Existing project vision; #12, #14, #17, #31 | Preserve raw records and provenance; distinguish observed facts, deterministic derivations, and heuristics. |
@@ -69,4 +69,4 @@ These are not silently decided by this catalog:
 5. **External sources and integrations:** Scryfall, Archidekt, Moxfield, or other services require terms/API/licensing review and approval before becoming dependencies.
 6. **AI replacement criteria:** what benchmark, coverage, and quality thresholds would justify moving beyond Forge AI or selecting a Goldforge-owned controller.
 7. **Remote workers and hosted execution:** whether needed after local performance/throughput evidence, and under what privacy/cost model.
-8. **Release/versioning and `main` transition:** the repository currently has no `main` branch; owner decision and migration plan are required (see [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md)).
+8. **Release/versioning and production promotion:** `master` is the approved production/release branch and remains the default; `develop` is the testing/integration branch; `forge-upstream` is the clean reference mirror. Branch protections, release gates, and automation remain unresolved (see [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md) and issue #41).

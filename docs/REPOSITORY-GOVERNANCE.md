@@ -174,3 +174,15 @@ This reconciliation is informational and does not close/reopen issues, change PR
 **Open PRs at audit (all unmerged, bases unchanged):** #3, #6, #7, #8, #33, #34, #35, #36, #37. Governance PR #40 is open to `develop` for review and was not merged during this work.
 
 **Documentation cross-links added to issues:** #1, #2, #4, #21, #25, #29, #32 (governance links and current classification/scope); issue #41 created as proposal. No missing M0.5 tracking gap was duplicated as a new issue.
+
+
+## Current checkpoint after PR #37 merge (2026-12-31)
+
+PR #37 was merged into `develop` on 2026-12-31 at merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`. Its revision 3 M0.5.3 orchestration/job-ledger design and D-008 are now part of `develop`. This is a documentation/design integration only; no Gate 1 implementation, SQLite dependency, process controller, snapshot tooling, or runtime changes were authorized.
+
+The earlier “Open PRs at audit” list above is a historical snapshot from the governance audit, not the current PR state. At this checkpoint:
+- PR #33, #34, #35, and #36 remain open/unmerged (with #36 based on #35).
+- PR #37 is closed/merged into `develop`.
+- PR #40 remains open/unmerged and is being reconciled with the updated `develop`; its merge requires a separate review and owner approval.
+
+The branch roles, upstream mirror, and no-`main` decision remain unchanged. No branch protections/rulesets or upstream-sync automation were enabled.
