@@ -6,8 +6,9 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 
 - Project: Goldforge, based on the Card-Forge/Forge repository.
 - Active integration branch: `develop`.
+- Clean upstream reference: `forge-upstream` mirrors `Card-Forge/forge` `master` at `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` (verified 2026-12-31); see `docs/REPOSITORY-GOVERNANCE.md`.
 - Current milestone: M0.5 — architecture proof-of-concept.
-- Current mode: source audit complete; runtime proof pending.
+- Current mode: source audit complete; runtime proofs exist on unmerged PR branches but are not integrated; M0.5 is **not complete**.
 - Preferred deployment direction to validate: local Goldforge service with browser UI; optional remote workers later. This is provisional, not a final deployment commitment.
 - AI direction: Forge AI is the initial baseline/transitional option; an independent Goldforge controller is the intended end state.
 - Constraints: no mandatory paid services; keep user data local by default; no implementation outside explicitly authorized task scope; do not merge without owner approval.
@@ -15,17 +16,30 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 ## Read first
 
 - `AGENTS.md`
-- `docs/PROJECT-VISION.md`
+- `docs/PRODUCT-VISION.md` (authoritative; `docs/PROJECT-VISION.md` is a compatibility pointer)
 - `docs/ROADMAP.md`
+- `docs/FEATURE-CATALOG.md`
+- `docs/SCOPE.md`
+- `docs/REPOSITORY-GOVERNANCE.md`
 - `docs/ARCHITECTURE.md`
 - `docs/DECISIONS.md`
 - `docs/MILESTONE-0.5-STATUS.md`
 - `docs/MILESTONE-0.5-BACKLOG.md`
-- The relevant file under `docs/issues/`.
+- The relevant file under `docs/issues/` and the linked GitHub Issue.
+
+## Agent governance (compact)
+
+Follow the authoritative docs linked above rather than duplicating them here ([`PRODUCT-VISION.md`](PRODUCT-VISION.md), [`ROADMAP.md`](ROADMAP.md), [`FEATURE-CATALOG.md`](FEATURE-CATALOG.md), [`SCOPE.md`](SCOPE.md), [`DECISIONS.md`](DECISIONS.md), [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md)).
+
+- **Before substantial work:** identify the roadmap milestone, feature/capability, acceptance criteria, relevant decisions, dependencies/risks, and explicit exclusions. If the work is not clearly authorized, ask the owner or record a proposal; do not silently implement scope expansion.
+- **Conflicts and assumptions:** follow approved docs and explicit owner direction. Flag conflicting documents/issues/direction with their sources instead of silently choosing. State assumptions and uncertainty; distinguish source inspection, static reasoning, executed tests, and inference. Never claim a test passed unless it was actually run or claim runtime/automation behavior that was not verified.
+- **Scope and safety:** keep changes scoped and preserve upstream compatibility where practical. Do not add paid services/dependencies without approval; do not put secrets or personal data in issues, logs, commits, or handoffs. Do not change application code, schemas, build config, dependencies, or runtime behavior outside authorized task scope.
+- **Merge/release/destructive authority:** never merge PRs, create/modify release branches, change the default branch, rewrite/reset/delete shared branches, force-push shared branches, change production data, or take destructive/irreversible actions without explicit owner authorization.
+- **Tracking:** update the relevant GitHub Issue, `docs/WORK-LOG.md`, and this handoff for substantial work; record lasting decisions in `docs/DECISIONS.md` only when owner-approved, and keep issues/PRs/task records synchronized.
 
 ## Shared task tracking
 
-GitHub Issues are disabled in this repository (create-issue API returned HTTP 410). Until the owner enables them, the canonical tickets are Markdown files linked from `docs/MILESTONE-0.5-BACKLOG.md`. Git commits and pull requests on `develop` are the shared communication channel. The local agent must push its feature branch/PR and update the handoff so ChatGPT can retrieve the latest state from GitHub.
+GitHub Issues are enabled. Native GitHub Issues are the active task trackers; Markdown files under `docs/issues/` remain detailed in-repository specifications and collaboration records linked from `docs/MILESTONE-0.5-BACKLOG.md`. Keep each issue and corresponding record synchronized when scope or acceptance criteria change. Git commits and pull requests on `develop` are the shared communication channel; push feature branches/PRs and update the handoff so ChatGPT can retrieve the latest state from GitHub.
 
 ## Latest verified checkpoint
 
@@ -61,7 +75,7 @@ See `docs/MILESTONE-0.5-BACKLOG.md` and `docs/issues/`. Planned workstreams:
 **Task records:** M0.5.1 through M0.5.8 created under `docs/issues/`.
 
 ### Findings
-Source-level findings are summarized in `docs/MILESTONE-0.5-STATUS.md`. GitHub Issues are disabled, so Markdown task records are the canonical tickets until the repository owner enables Issues.
+Source-level findings are summarized in `docs/MILESTONE-0.5-STATUS.md`. GitHub Issues were disabled at that time (create-issue API returned HTTP 410), so Markdown task records were canonical; Issues are now enabled and native GitHub Issues are the active trackers with the Markdown records retained as detailed specifications.
 
 ### Implemented
 - Added `AGENTS.md` with shared local/remote coding-agent rules.
@@ -77,7 +91,7 @@ No Maven build, unit tests, headless games, hardware benchmark, or concurrency t
 Start M0.5.1 on the user's local development machine. Record the exact environment, build, deck fixtures, seeds, commands, outputs, and limitations.
 
 ### Blockers and risks
-- GitHub Issues are disabled at repository level; enable them in repository Settings if native issue tracking is desired.
+- GitHub Issues were disabled during that session; they are now enabled (noted above), so this is historical rather than a current blocker.
 - Local runtime validation is required; source inspection cannot establish throughput or hardware needs.
 - Do not treat the 120-second per-game timeout as a runtime estimate.
 

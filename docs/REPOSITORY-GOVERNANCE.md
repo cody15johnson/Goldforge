@@ -1,0 +1,157 @@
+# Goldforge Repository Governance
+
+**Status:** Authoritative repository and upstream-synchronization governance (established 2026-12-31). This document governs branches, upstream integration, review expectations, and documentation maintenance. It does not authorize implementation, merges, releases, branch deletion, or history rewrites. See [`DECISIONS.md`](DECISIONS.md), [`ROADMAP.md`](ROADMAP.md), and [`AGENTS.md`](../AGENTS.md) for agent rules.
+
+## 1. Repository and remote facts
+
+- **Goldforge repository:** `cody15johnson/Goldforge` — `origin` = `https://github.com/cody15johnson/Goldforge.git`
+- **Upstream Forge repository:** `Card-Forge/forge` — `upstream` = `https://github.com/Card-Forge/forge.git`
+- **Upstream default branch:** `master` (verified 2026-12-31 with `git ls-remote --symref` and GitHub API)
+- **Goldforge current default branch:** `master` (verified via GitHub API)
+- **Goldforge `main`:** **does not exist** locally or on `origin` (GitHub API returns 404 for `main`). Do not assume it exists or silently rename/create it.
+- **Active Goldforge integration branch:** `develop`
+- **Branch protections / rulesets:** none found at audit time; `master`, `develop`, and the current working branch returned HTTP 404 “Branch not protected”; rulesets API returned `[]`. Do not treat any branch as protected until the owner configures it.
+- **Actions:** enabled, `allowed_actions: all`; repository default workflow token permission is **read**. No upstream-sync automation is enabled at this time.
+- **Transitional discrepancy with the target model:** the owner's target model is `forge-upstream` (clean upstream reference), `develop` (active Goldforge integration), and `main` (eventual Goldforge stable releases). In reality, `master` is still the default branch, includes Goldforge documentation commits, and `main` does not exist. This document records the discrepancy; changing the default branch or creating `main` requires explicit owner approval and a migration plan.
+
+## 2. Branch responsibilities
+
+| Branch / ref | Role | Rules |
+|---|---|---|
+| `forge-upstream` | Clean, faithful mirror of upstream `Card-Forge/forge` default branch (`master`) | Must point to the exact verified upstream commit and tree. **No Goldforge-specific commits, documentation, workflows, merges, or cherry-picks.** Never a PR base or release source. Updated only by the documented upstream synchronization procedure. |
+| `develop` | Active Goldforge integration branch | Features/docs start from latest `develop`, use focused branches, and return via reviewed PRs to `develop`. Do not commit directly to shared `develop` for implementation work. |
+| `master` | Current GitHub default branch; transitional Goldforge history | Do **not** treat as clean upstream or as approved stable release branch. Do not force-push, reset, delete, or rename during transition. Historical docs there include Goldforge-specific content. Owner decides future default-branch migration. |
+| `main` | Planned eventual Goldforge stable release branch | **Not created yet.** Create only after explicit owner decision and documented migration preserving `master`, `develop`, PR bases, tags, and history. Until then, do not use or claim a `main` branch. |
+| Feature / docs / fix branches | Scoped Goldforge work (for example `docs/...`, `fix/...`, `m05/...`) | Create from latest `develop` unless a task explicitly targets another base. Keep scoped, preserve PR bases, push, open PR to `develop` (or documented base). Do not force-push shared/PR branches unless the owner approves and no one else depends on them. |
+| Upstream-integration branches | Reviewed port of selected upstream changes into Goldforge | Create from `develop` with a clear upstream SHA/range in the name/description; integrate selectively; run compatibility/regression tests; PR to `develop`. Never merge `forge-upstream` wholesale automatically. |
+| Release tags / branches | Goldforge releases | Only from an owner-approved release branch (target: `main` once created), never directly from `forge-upstream`. Release creation requires owner approval. |
+
+Preserve existing open PRs and their branches/bases. At governance establishment, open PRs included #3, #6, #7, #8, #33, #34, #35, #36, and #37, all unmerged; their bases/heads were not changed. Do not merge, close, delete, rewrite, or re-base them as part of unrelated governance or sync work.
+
+## 3. Upstream reference and synchronization record
+
+### Current verified synchronization
+
+| Field | Value |
+|---|---|
+| Upstream repository | `https://github.com/Card-Forge/forge` |
+| Upstream default branch | `master` |
+| Verified upstream commit SHA | `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` |
+| Verified upstream tree SHA | `e03e7057005d795aad0c5d1faebd7d5c16c61df1` |
+| Upstream commit metadata | `2026-12-31T23:47:35+08:00` — `Fix hidden triggers rendering blank lines` |
+| Verification date | 2026-12-31 |
+| `forge-upstream` local commit/tree | `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` / `e03e7057005d795aad0c5d1faebd7d5c16c61df1` |
+| `origin/forge-upstream` remote commit | `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` |
+| Relationship to upstream | Exact commit and tree; `forge-upstream` is an ancestor-equal mirror of `upstream/master` with no Goldforge-specific commits. |
+| Latest upstream release found at audit | `forge-2.0.16` (“Star Trek Release”), published `2026-11-11T01:39:36Z`; annotated tag object `2d8514ff6930559488c2a30b27d8d80ce4248e16`, commit `583714b8bfbd9cb04f8bc39ad95861190caf7691` |
+| Goldforge integration base note | `develop` and upstream share historical base `5429141cb5913e434b19b03bf34c7562fa1b11fc`; at audit `origin/develop` was 25 commits ahead and upstream had 66 commits not in Goldforge. `forge-upstream` is **not** merged into `develop` automatically. |
+
+The previous local `upstream/master` tracking ref was stale (`46d1d06b77f`); it was fetched fresh before creating `forge-upstream`. `forge-upstream` was created as a new branch at the verified upstream commit and pushed to `origin/forge-upstream`; no existing shared branch or PR branch/base was modified. Local tracking for `forge-upstream` was set to `origin/forge-upstream`.
+
+### Monthly upstream synchronization procedure (manual baseline)
+
+**Target cadence:** at least monthly and aligned with upstream releases/important fixes, without implying a monthly Goldforge release. Record each synchronization in this document's record table and on issue #29. This procedure updates only the reference branch; Goldforge integration is a separate reviewed change.
+
+1. **Detect upstream changes/releases.**
+   - Check releases: `gh api repos/Card-Forge/forge/releases/latest`
+   - Check branch head: `git ls-remote --symref https://github.com/Card-Forge/forge.git HEAD` and `git ls-remote https://github.com/Card-Forge/forge.git refs/heads/master`
+   - Compare to the last recorded upstream SHA/release in this table. If unchanged, record the check date and stop.
+2. **Fetch upstream safely.**
+   - `git fetch upstream master --prune`
+   - Verify `git rev-parse upstream/master` and `git rev-parse 'upstream/master^{tree}'`.
+   - Inspect commit metadata: `git log -1 --format='%H %cI %s' upstream/master`.
+   - Review changes since the last recorded mirror SHA: `git log --oneline <last-sha>..upstream/master`, `git diff --stat <last-sha>..upstream/master`, and release notes where applicable.
+3. **Update only `forge-upstream`.**
+   - Confirm expected remote SHA: `git ls-remote origin refs/heads/forge-upstream`
+   - Fast-forward local mirror when possible: `git branch -f forge-upstream upstream/master` (or checkout `forge-upstream` and `git merge --ff-only upstream/master`).
+   - Push only this ref. For a normal fast-forward: `git push origin forge-upstream:refs/heads/forge-upstream`. If upstream rewrote history and a non-fast-forward update is required, use a lease against the verified remote SHA: `git push --force-with-lease=refs/heads/forge-upstream:<verified-current-remote-sha> origin forge-upstream:refs/heads/forge-upstream`. Never use unguarded `--force`, and never push to `develop`, `master`, `main`, feature branches, or PR branches from this step.
+   - Verify remote mirror: `git ls-remote origin refs/heads/forge-upstream` equals `git rev-parse upstream/master`, tree SHAs match, and `git diff --stat upstream/master forge-upstream` is empty. Confirm `forge-upstream` contains no Goldforge-only files/commits (for example governance docs, `AGENTS.md` where absent upstream, or Goldforge workflows).
+4. **Record the sync.**
+   - Add a row to the synchronization record table with date, upstream branch/SHA/tree, release/tag if applicable, verifier, and status (unchanged/updated/failed). Note anything unusual (upstream rewrite, large resource change, licensing impact).
+   - Comment on issue #29 with the exact commands/evidence and any follow-up concerns.
+5. **Review diff and relevance for Goldforge.**
+   - On a Goldforge integration branch from `develop` (not on `forge-upstream`), compare upstream changes against current Goldforge code and documented deviations.
+   - Identify engine/rules/card-data changes relevant to Goldforge, conflict surfaces, resource/format changes, and intentional deviations. Separate engine, card data/scripts, artwork/metadata, and build/packaging changes when assessing risk.
+6. **Selectively integrate on an integration branch.**
+   - Create `upstream/YYYY-MM-<shortsha>` (or similar) from latest `develop`.
+   - Port selected changes with a merge/cherry-pick/adapted change as appropriate; do not blindly merge all upstream product features/modes into Goldforge. Resolve conflicts explicitly; preserve Goldforge database/workflow/telemetry/adapter boundaries.
+   - If a change must be skipped or adapted, record why in the deviation register below or in a linked decision/issue.
+7. **Run compatibility and regression tests.**
+   - Build affected retained modules with documented environment.
+   - Run relevant upstream/Forge tests plus Goldforge simulation regression coverage: two-player and four-player Commander headless runs, result classification (win/draw/timeout/error), resource/startup checks, and any changed rules/card tests. For documentation-only or resource-only changes, record what could and could not be verified.
+   - Record exact commands, environment, commit SHA, results, failures, and limitations in the PR, work log, and handoff.
+8. **Review and PR to `develop`.**
+   - Open a focused PR to `develop` describing upstream SHA/range, selected changes, skipped changes/deviations, tests actually run, and risks.
+   - Require review and owner approval before merge. Do not auto-merge, modify release branches, or merge `forge-upstream` directly into `develop`/`main`/`master`.
+   - Update roadmap/issue status only when acceptance evidence exists.
+
+### Synchronization record log
+
+| Date (UTC) | Upstream ref / SHA | Tree SHA | Release/tag checked | Action | Verified by / notes |
+|---|---|---|---|---|---|
+| 2026-12-31 | `master` / `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` | `e03e7057005d795aad0c5d1faebd7d5c16c61df1` | `forge-2.0.16` (tag commit `583714b8bfbd9cb04f8bc39ad95861190caf7691`) | Created `forge-upstream` as exact mirror; pushed `origin/forge-upstream`; no Goldforge commits | Verified with `git ls-remote`, `git rev-parse` tree comparison, and empty diff; no merge to `develop`/`master`/`main`. |
+
+## 4. GitHub Actions upstream-sync automation evaluation
+
+**Decision for current state:** Do **not** enable automated upstream synchronization yet. Use the manual baseline above and issue #29 for the proof-of-concept evaluation. Reasons:
+
+- The repository currently has **no branch protection or rulesets** on `forge-upstream`, `develop`, `master`, or feature branches.
+- Repository default workflow token permissions are **read**; a push workflow would need elevated `contents: write` permission or a separate credential. Adding broad write permission in an unprotected repository increases risk.
+- Scheduled workflows run from the default branch, which is currently `master`, not the clean `forge-upstream`/`develop` model. The workflow file would need to exist on the default branch to run on schedule, and its behavior cannot be verified without a live test on that default branch.
+- The repository's existing workflows are upstream Forge workflows; enabling new repository-wide automation during governance transition is not necessary for the manual sync and could create unexpected interactions.
+
+**If automation is pursued later, it must be designed and approved with all of these safeguards:**
+
+1. **Least privilege / scoped authority:** prefer a dedicated GitHub App or short-lived token whose only relevant repository permission is `contents: write`, or a workflow permission limited to the minimum; no PAT with broad scopes, no secrets in logs, no credentials committed. Verify whether GitHub plan/repository settings allow a workflow-scoped `contents: write` grant and whether it can be limited to the reference branch.
+2. **Only `forge-upstream` may be updated:** the job must fetch public `Card-Forge/forge` `master` directly (no write upstream) and push with an explicit refspec `refs/heads/forge-upstream:refs/heads/forge-upstream`, using `--force-with-lease` against a verified expected remote SHA only for upstream rewrites. Add a hard guard that aborts if the target ref is not exactly `refs/heads/forge-upstream` or if any other ref is in the push. It must never update `develop`, `master`, `main`, feature/PR branches, tags, releases, or settings, and must never merge, open/rebase PRs to `develop`, or auto-promote changes.
+3. **Branch protection first:** configure a ruleset/branch protection policy for `forge-upstream` (and ideally `develop`/eventual `main`) so only the approved automation identity or owner can update the mirror, with audit trail; ensure the automation cannot bypass protections on integration/release branches.
+4. **Workflow hygiene:** trigger only via explicit `workflow_dispatch` and/or a reviewed schedule; pin third-party actions to immutable commit SHAs; use `GITHUB_TOKEN` with `permissions: contents: read` by default and only the minimum write step; concurrency group to prevent overlapping syncs; no `pull_request_target`/untrusted code execution; log only public SHAs/refs.
+5. **Verification and rollback:** test in a fork or non-production branch first; after each run verify `origin/forge-upstream` SHA/tree equals upstream and no other refs changed; record sync row/issue comment; fail loudly and leave `forge-upstream` untouched on verification failure. Keep the manual procedure as fallback.
+6. **Owner approval:** explicit decision on default-branch migration and credential/protection setup is required before enabling any workflow. Until then, the manual procedure is authoritative and automation remains **not enabled**.
+
+## 5. PR, review, and release expectations
+
+- Start implementation/docs work from latest `develop` on a focused branch; open a PR to `develop`; do not merge without explicit owner approval.
+- Preserve existing PR branches/bases and shared history; no force-push/reset/rebase/delete on shared branches, no default-branch change, no release-branch modifications without explicit owner direction.
+- PRs state: roadmap milestone/capability, relevant decisions, scope and exclusions, dependencies/risks, exact commands/tests actually run, environment, results, and limitations. Never claim unrun tests or unverified runtime behavior.
+- Keep changes scoped; no unrelated cleanup/refactoring; preserve upstream Forge compatibility where practical; isolate Goldforge-specific code and document unavoidable divergence.
+- Do not add paid services, subscriptions, or external dependencies without explicit approval; preserve licensing/attribution obligations and do not copy third-party code/assets without provenance/license review.
+- No secrets, tokens, private keys, personal data, or local machine credentials in issues, commits, logs, PRs, or handoffs.
+- Releases: only from an owner-approved release branch (target `main` once created), with release notes, verification evidence, and owner approval. `develop`, `master`, and `forge-upstream` are not automatic release sources. No release from `forge-upstream`.
+
+## 6. Upstream change tracking and intentional deviations
+
+- Track upstream risk, recurring conflict surfaces, and synchronization research in issues #29 and #32. Record each monthly check/sync in the table above even when nothing changed.
+- Maintain a clear distinction:
+  - **Reference mirror:** `forge-upstream` (pure upstream).
+  - **Goldforge integration:** `develop` (Goldforge-specific code and docs).
+  - **Release:** later approved `main`/tags.
+- **Deviation register:** document Goldforge-specific changes that intentionally diverge from upstream, why they exist, affected files/modules, upstream-sync risk, and validation/regression coverage. Update when deviations are integrated; do not invent entries for unimplemented work.
+
+| Deviation ID | Area / files | Intentional Goldforge difference | Reason / decision | Upstream sync risk / mitigation | Status |
+|---|---|---|---|---|---|
+| DEV-001 | Goldforge documentation and agent governance (`AGENTS.md`, `docs/PRODUCT-VISION.md`, `docs/ROADMAP.md`, `docs/FEATURE-CATALOG.md`, `docs/SCOPE.md`, `docs/DECISIONS.md`, `docs/REPOSITORY-GOVERNANCE.md`, `docs/MILESTONE-0.5-*`, `docs/issues/`, `docs/AGENT-HANDOFF.md`, `docs/WORK-LOG.md`, `docs/ARCHITECTURE.md`, `docs/benchmarks/`) | Goldforge-owned documentation exists on Goldforge branches and is absent from `forge-upstream` | Goldforge product/governance direction lives on Goldforge `develop`/transitional `master`; `forge-upstream` must remain a pure upstream mirror | Low code risk; keep docs in Goldforge-only paths/branches and never commit them to `forge-upstream`. When upstream changes docs, do not overwrite Goldforge governance; reconcile intentionally. | Active on Goldforge branches; not in `forge-upstream` |
+| DEV-002 | M0.5 worker/orchestration work on feature branches and PRs | Experimental worker/headless/orchestration changes exist only in unmerged PR branches, not in `forge-upstream` | M0.5 proof-of-concept work; not integrated into `develop` at governance baseline | Not yet an integrated deviation; if integrated later, isolate from shared Forge engine code and record exact files/conflicts here with regression evidence. | Pending integration/review; not in `forge-upstream` |
+| DEV-003 | Future Goldforge product changes | Any future removal/adaptation of Forge modules, UI, multiplayer features, or engine hooks | Requires approved audit/issue and regression proof (#22–#26, #32) | Record before/with integration; keep engine changes minimal and test upstream-sync impact. | Not yet implemented/approved |
+
+If a planned deviation has no entry yet, add it before or with the integrating PR rather than hiding it in a merge conflict.
+
+## 7. Documentation and decision maintenance
+
+- **Authoritative documentation map:**
+  - Product direction: [`PRODUCT-VISION.md`](PRODUCT-VISION.md) (legacy [`PROJECT-VISION.md`](PROJECT-VISION.md) is a compatibility pointer)
+  - Capability classification and unresolved questions: [`FEATURE-CATALOG.md`](FEATURE-CATALOG.md)
+  - Scope and Forge capability boundaries: [`SCOPE.md`](SCOPE.md)
+  - Proposed milestone sequencing and success criteria: [`ROADMAP.md`](ROADMAP.md)
+  - Accepted decisions and proposals: [`DECISIONS.md`](DECISIONS.md)
+  - Repository/upstream governance: this document
+  - Architecture principles: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+  - M0.5 status/backlog and task records: [`MILESTONE-0.5-STATUS.md`](MILESTONE-0.5-STATUS.md), [`MILESTONE-0.5-BACKLOG.md`](MILESTONE-0.5-BACKLOG.md), `docs/issues/`
+  - Cross-agent state: [`AGENT-HANDOFF.md`](AGENT-HANDOFF.md)
+  - Chronological history: [`WORK-LOG.md`](WORK-LOG.md)
+  - Agent rules: [`AGENTS.md`](../AGENTS.md)
+- **Conflict handling:** if documents, issues, or owner direction disagree, report the conflict and its sources; accepted decisions in `DECISIONS.md` and explicit owner direction take precedence over speculative proposals. Do not silently choose or rewrite history.
+- **Decisions:** record lasting architectural/governance choices in `DECISIONS.md` with an ID and status. Proposals remain labeled as proposals until owner-approved. Do not present architectural approval as implementation approval (for example D-008 SQLite direction).
+- **Issues and PRs:** use native GitHub Issues for task tracking; keep Markdown task records synchronized where they remain detailed specifications. Do not close/delete historical issues or create duplicate issues. Link governance docs and record status/evidence/decisions in the relevant issue/PR.
+- **Work log/handoff:** update `WORK-LOG.md` and `AGENT-HANDOFF.md` for substantial work sessions with branch, commit SHA, exact commands/tests/environment, results, limitations, blockers, and next steps.
+- **Roadmap maintenance:** mark work complete only when acceptance criteria and evidence exist; keep incomplete/pending work visibly incomplete. Revisit monthly sync maintenance and roadmap assumptions as evidence arrives, with owner review.
