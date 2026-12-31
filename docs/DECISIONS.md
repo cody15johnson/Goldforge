@@ -60,13 +60,13 @@ Establish project vision, roadmap, architecture principles, and benchmark plan b
 
 ## D-009 — Clean upstream reference branch separate from Goldforge development and releases
 
-**Status:** Accepted governance direction (2026-12-31)
+**Status:** Accepted governance direction (2026-12-31); branch destinations clarified/superseded by D-011
 
-**Context:** Goldforge needs a stable way to inspect and synchronize with Card-Forge/forge without mixing upstream history with Goldforge product work. Current repository reality differs from the target branch model: `forge-upstream` was created as a clean mirror, `develop` is the active Goldforge integration branch, `master` is the current GitHub default branch with Goldforge-specific documentation commits, and `main` does not exist.
+**Context:** Goldforge needs a stable way to inspect and synchronize with Card-Forge/forge without mixing upstream history with Goldforge product work. The initial entry described `main` as the eventual release target while the repository's existing `master` branch was still the default.
 
-**Decision:** Maintain `forge-upstream` as an exact mirror of the verified upstream `Card-Forge/forge` default branch (`master` at verification time), containing no Goldforge-specific commits or modifications. Goldforge development happens through focused branches and PRs integrated into `develop`. Eventual Goldforge stable releases target `main`, which is **not created** at this time; creating it or changing the default branch requires a separate explicit owner decision and migration plan preserving existing branches, tags, PR bases, and history. `forge-upstream` is never a PR base, integration branch, or release source. Synchronizing or comparing `forge-upstream` never automatically merges changes into `develop`, `master`, `main`, or any release.
+**Decision:** Maintain `forge-upstream` as an exact mirror of the verified upstream `Card-Forge/forge` default branch, containing no Goldforge-specific commits or modifications. Goldforge development happens through focused branches and PRs integrated into `develop`. The original proposal to target `main` for releases is superseded by D-011: `master` remains the Goldforge production/release branch and GitHub default. `forge-upstream` is never a PR base, integration branch, or release source.
 
-**Consequences:** Upstream changes are reviewed and integrated selectively on reviewed upstream-integration branches with compatibility/regression tests and documented deviations. Existing PRs, feature branches, tags, and history are preserved. The unresolved `master`/`main` discrepancy remains recorded in [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md) rather than silently changed.
+**Consequences:** Upstream changes are reviewed and integrated selectively on reviewed upstream-integration branches with compatibility/regression tests and documented deviations. Existing PRs, feature branches, tags, and history are preserved. See D-011 for the approved three-branch model.
 
 ## D-010 — Monthly upstream synchronization with manual baseline and gated automation
 
