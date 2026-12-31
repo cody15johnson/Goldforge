@@ -77,3 +77,14 @@ Establish project vision, roadmap, architecture principles, and benchmark plan b
 **Decision:** Review upstream Forge changes on a monthly target cadence, aligned with upstream releases and important changes; update the clean `forge-upstream` reference branch when appropriate (recording branch/SHA/tag/date and verification), then review relevance and integrate selected changes through a focused upstream-integration branch, compatibility/regression tests, documented deviations/exclusions/conflicts, and a reviewed PR to `develop`. A monthly sync does not require a Goldforge release and may be deferred after review. Automated GitHub Actions synchronization is **not enabled** under current repository conditions (read-only default workflow token, no branch protections/rulesets, default branch transition unresolved, untested live behavior); the documented manual procedure is authoritative for now. Any future automation must update only `forge-upstream`, never auto-merge into `develop`/`main`/`master`, use least privilege with no secrets, fail closed on verification errors, and require explicit owner approval of permissions/protections/default-branch setup.
 
 **Consequences:** Synchronization and integration remain auditable and reversible. The manual procedure, verification record, deviation register, and automation requirements are maintained in [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md); recurring sync work is tracked with issue #29 and upstream-risk audit #32. Automation follow-up requires repository governance and owner decisions before implementation.
+
+
+## D-011 — Three-branch Goldforge repository model
+
+**Status:** Approved (2026-12-31)
+
+**Context:** The repository governance proposal identified a possible migration from `master` to `main`. The owner confirmed that keeping `master` is preferred and that Goldforge needs distinct enduring branches for production, testing, and upstream reference.
+
+**Decision:** Keep `master` as the GitHub default branch and designate it as the Goldforge production/release branch. Use `develop` as the active testing and integration branch; changes are validated there before a separately approved promotion to `master`. Maintain `forge-upstream` as the clean, exact mirror of upstream `Card-Forge/forge`, reference-only and never a Goldforge development, integration, or release branch. No `main` branch creation or migration is planned.
+
+**Approval limits and consequences:** This decision establishes branch responsibilities; it does not authorize a release, merge, branch protection change, workflow/automation change, or destructive history operation. Existing PRs, branch heads/bases, tags, and history remain unchanged. A merge to `develop` or passing tests does not automatically authorize production promotion. Branch protection/ruleset policy and upstream-sync automation remain separate owner decisions.
