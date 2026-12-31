@@ -40,6 +40,8 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 
 ## 2026-12-30 — M0.5.3 orchestration and durable job-ledger design
 
+> **Revision note:** The 2026-12-31 revision entry below supersedes the “at-least-once” target wording and same-job timeout-retry allowance in this initial entry, and expands the matrix from 22 to 33 cases. The initial entry is retained as the historical first-design record.
+
 **Agent:** Local coding agent
 **Branch:** `docs/m053-orchestration-job-ledger` (from `origin/develop` at `fa3a4c4c2208ea7bcf7d68fc4c631ce4d8dbe633`; docs-only; PR #35 and PR #36 untouched)
 **Tasks:** M0.5.3; GitHub #27/#31 (design summary comments)
@@ -83,3 +85,45 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 - Proposal only; no architecture decision marked accepted.
 - Old PR #33 `SimulateMatch` evidence kept distinct from current-worker evidence; no current-worker performance numbers claimed.
 - No PR #35/#36 edits, merges, rebases, or force-pushes; no production data or secrets touched.
+
+## 2026-12-31 — M0.5.3 orchestration design refinement (revision 2)
+
+**Agent:** Local coding agent
+**Branch:** `docs/m053-orchestration-job-ledger` (PR #37 open/unmerged; documentation-only; PR #35 and PR #36 untouched)
+**Tasks:** M0.5.3; GitHub #27/#31 refinement summaries
+**Commits:** revision 2 design commit `8602d6b5620`; record/link follow-up commit at branch tip (see `git log`); no code commit
+**Refinement summaries:** #27 https://github.com/cody15johnson/Goldforge/issues/27#issuecomment-8214071714 and #31 https://github.com/cody15johnson/Goldforge/issues/31#issuecomment-8214072101 (new comments; prior evidence/comments preserved)
+**Code changes:** None
+**Runtime validation:** Not performed (documentation-only design refinement); no builds, tests, or worker runs
+
+### Findings
+- The previous “recoverable at-least-once computation” wording implied guaranteed execution; revision 2 replaces it with explicit guarantees and non-guarantees: accepted jobs may execute zero or more times, there is no exactly-once execution claim, and only at most one authoritative result acceptance per immutable `job_id` is guaranteed.
+- Same-`job_id` retry is permitted only for attempts proven `not_started` (no process created, or a suspended process terminated and verified gone before resume). Started/unverifiable outcomes become `completion_unknown`, terminal for that job; replacements use a new `job_id` + optional `supersedes_job_id`. The previous explicit same-job timeout retry was removed: `timed_out`, `failed`, `cancelled`, and `completion_unknown` are all terminal for the original job.
+- A fingerprint alone cannot keep mutable resources fixed during worker loading; revision 2 defines immutable, versioned Forge resource snapshots pinned at acceptance and verified pre-launch, with read-only published snapshots, new snapshots on update, identical bytes across attempts, and reference-protected retention/GC. Worker binaries, engine binaries/JDK, AI profiles, decks, and resources are separately tracked provenance classes.
+- Windows-first containment now has a complete fail-closed Job Object launch lifecycle: configure `KILL_ON_JOB_CLOSE` without breakaway, create worker suspended, assign/verify job membership before `ResumeThread`, persist PID + creation time and assignment proof before resume, terminate/reap the entire job, handle supervisor crash via handle closure/restart reconciliation, prevent PID-reuse errors, and clean handles/dirs only after zero active processes and evidence capture. Platform limitations and non-goals (no `taskkill`/PID-only containment fallback) are explicit; Linux/macOS remain future work.
+- SQLite and filesystem evidence are separate systems and cannot share a transaction. Revision 2 specifies WAL/`synchronous=FULL` settings, authoritative-result storage recommendation (inline in SQLite plus content-addressed files), evidence flush/no-overwrite publication and checksum verification before SQLite commit, crash/failure matrix, orphan GC, missing/corrupt evidence detection, quiescent backup/restore, and the distinction between supervisor crash, power loss, and storage failure.
+- Implementation gates are fixed: Gate 1 is the ledger/state machine tested independently of Forge with a fake process controller, fake worker outputs, simulated crash recovery, and persistence-boundary failure injection; Gate 2 integrates the real `forge-worker` CLI only after Gate 1 passes; API/UI stays outside the initial gate.
+- Owner decisions are triaged in §10: pre-implementation decisions (§10.1), decisions that can wait for implementation evidence with retention/backup required before production use (§10.2), and architectural consequences that are not independent choices (§10.3). Recommendations remain unapproved; SQLite dependency approval remains with the owner, initial concurrency is recommended as one worker, Windows-first is the initial platform target, resource-snapshot semantics must be settled before implementation, and retention/backup before production use.
+
+### Implemented
+- Revised `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` to revision 2: guarantees/non-guarantees (§1.5), resource-snapshot contract and provenance (§2.5–2.7), Windows containment lifecycle (§5.2–5.4), durability boundary (§4.7), implementation gates (§7.4), 33-case failure-injection plan (§8), triaged owner decisions (§10), and unresolved technical questions (§10.4).
+- Updated `docs/issues/M0.5.3-isolated-workers.md`, `docs/AGENT-HANDOFF.md`, and this work log with the refinement session.
+- Posted new refinement summaries on issues #27 and #31; none of the earlier comments were edited or deleted.
+- No changes to production code, dependencies, SQLite implementation, process controller, resource-snapshot implementation, worker CLI/protocol/schema/lifecycle/timeout, Forge source/resources, PR #35, PR #36, or `docs/DECISIONS.md`; no architecture decision marked accepted.
+
+### Validation actually run
+- Documentation-only; no Maven builds/tests, worker runs, or runtime benchmarks were run; no CI validation claimed.
+- Environment: Windows 11, Python 3.15.2, Git for Windows.
+- `git diff --check` -> clean.
+- Local Python document validation -> pass: required Parts A–G, all 8 lifecycle states, required edge cases, and new guarantee/snapshot/Windows/durability/gate/decision terms present; both JSON example blocks parse; 33 failure-injection test rows detected; Markdown table column consistency check -> pass.
+- No implementation or runtime recovery tests exist yet; Gate 1 tests require separate owner authorization.
+
+### Remaining / next
+- Owner review of revision 2 and §10.1 pre-implementation decisions (including SQLite dependency approval and resource-snapshot contract) plus §10.4 technical questions; nothing is accepted until recorded in `docs/DECISIONS.md`.
+- Await explicit authorization; if authorized, begin only with Gate 1 independent ledger/state-machine tests, not the Forge supervisor or UI.
+- M0.5.3 remains partial/open: 1/2/4-worker comparisons, persistence, recovery, snapshot store, process controller, and safe accounting remain unimplemented.
+
+### Safeguards
+- Documentation-only refinement; no architecture decision accepted; PR #37 remains open/unmerged.
+- No PR #35/#36 edits, merges, rebases, or force-pushes; no production data or secrets touched.
+- Old PR #33 `SimulateMatch` evidence remains distinct from current-worker evidence; no current-worker performance numbers claimed.
