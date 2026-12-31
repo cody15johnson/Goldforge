@@ -281,6 +281,6 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 - Updated the agent handoff to warn against merging PR #38 independently.
 
 ### Validation and limits
-- Final commit SHA, branch comparison, PR checks, and PR #38 closure must be recorded only after those actions are independently confirmed.
+- Final reviewed head after the documentation edits: `a1d44456f2fc0a113661e7b232fcdde58f2b1889` (subsequent work-log/governance status-only follow-up commits may advance this head). Branch comparison at that head was 22 commits ahead / 0 behind `develop`. PR #38 was closed unmerged as superseded. Four Java checks for the final documentation head were still running when last queried; recheck the newest head before merge.
 - Documentation-only. No source code, build files, dependencies, runtime behavior, branches/default settings/protections, workflows, releases, or production state changed.
-- No PR was merged. PR #40 remains subject to owner approval.
+- PR #38 was closed unmerged as superseded. PR #40 was not merged and remains subject to owner approval.
