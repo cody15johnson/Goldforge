@@ -33,7 +33,9 @@ Forge AI is the **initial baseline and fallback**, not an assumed final solution
 
 ## Application and deployment direction
 
-- **Long-term goal:** a polished desktop application with a proper installer, updater strategy, responsive background simulations, clear progress/cancellation, and experiment/result review.
+- **Initial product preference:** a polished desktop application with a proper installer is strongly preferred for the initial experience. This is product direction, not a finalized technology or packaging decision.
+- **Desktop implementation details:** select the UI technology, runtime boundary, installer, updater strategy, and distribution approach only after the relevant foundation and packaging evidence is reviewed.
+- **Browser deployment:** remains exploratory and is not a substitute default for the preferred initial desktop experience.
 - **Architecture direction:** keep simulation, analysis, and orchestration separable from presentation. A local service/UI boundary is the preferred direction to evaluate; the final deployment architecture remains unselected until M0.5 evidence is reviewed.
 - **Browser deployment:** a potential browser interface remains an **exploratory** direction. It is not an approved commitment and must not be assumed by core design.
 - **Local-first data:** user decks, collections, simulations, and results stay local by default. Hosted or remote-worker execution is not required for core functionality and requires separate evaluation and approval.
