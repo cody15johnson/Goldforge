@@ -176,13 +176,16 @@ This reconciliation is informational and does not close/reopen issues, change PR
 **Documentation cross-links added to issues:** #1, #2, #4, #21, #25, #29, #32 (governance links and current classification/scope); issue #41 created as proposal. No missing M0.5 tracking gap was duplicated as a new issue.
 
 
-## Current checkpoint after PR #37 merge (2026-12-31)
+## Current checkpoint after PR #37 merge and PR #40 reconciliation (2026-12-31)
 
 PR #37 was merged into `develop` on 2026-12-31 at merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`. Its revision 3 M0.5.3 orchestration/job-ledger design and D-008 are now part of `develop`. This is a documentation/design integration only; no Gate 1 implementation, SQLite dependency, process controller, snapshot tooling, or runtime changes were authorized.
 
 The earlier “Open PRs at audit” list above is a historical snapshot from the governance audit, not the current PR state. At this checkpoint:
 - PR #33, #34, #35, and #36 remain open/unmerged (with #36 based on #35).
 - PR #37 is closed/merged into `develop`.
-- PR #40 remains open/unmerged and is being reconciled with the updated `develop`; its merge requires a separate review and owner approval.
+- PR #40 remains open/unmerged; its documentation reconciliation with the updated `develop` is complete and it awaits final review and separate owner merge approval.
 
 The branch roles, upstream mirror, and no-`main` decision remain unchanged. No branch protections/rulesets or upstream-sync automation were enabled.
+
+PR #40's root-level `docs/` files are intended to be the single canonical product/governance document set. Do not maintain a parallel copy under `docs/product/`. PR #38 contains an initial duplicate product-document set and is superseded by PR #40. The owner has already placed the ChatGPT project guidelines in the ChatGPT Project instructions, so a duplicate repository copy is unnecessary. The useful status/reconciliation facts from PR #38 are reflected in this checkpoint and the roadmap; no separate duplicate status report is needed.
+
