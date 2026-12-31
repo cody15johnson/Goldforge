@@ -75,3 +75,12 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 - Owner decisions tracked in proposal issue #41 (default branch/`main` transition, branch protections/rulesets, sync automation, native tracking gaps).
 - Continue M0.5 work on existing branches/PRs; do not treat governance docs as implementation authorization.
 - Run first monthly upstream sync check per `docs/REPOSITORY-GOVERNANCE.md` and record in the sync table/issue #29.
+
+
+## 2026-12-31 — Owner decision: production, testing, and reference branches
+
+**Decision:** The owner confirmed that `master` should remain the Goldforge production/release branch and GitHub default; `develop` is the testing/integration branch; and `forge-upstream` remains the clean upstream reference mirror. No `main` branch creation or migration is planned.
+
+**Documentation updated:** `docs/REPOSITORY-GOVERNANCE.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md` (D-011), and `docs/AGENT-HANDOFF.md`. Proposal issue #41 is being narrowed to the remaining questions of branch protections/rulesets, upstream-sync automation, and native tracking gaps.
+
+**Boundaries:** No branches, default-branch settings, protections, workflows, PR bases, tags, or release state were changed. No PR was merged and no production release was authorized. Existing PR #40 remains open for review.
