@@ -11,7 +11,7 @@
   - M0.5.3 isolated workers/orchestration: PR #33 (older runner proof), PR #34 (minimal headless worker module), PR #35 (single-request two-/four-player worker), and PR #36 (layered keyword-normalization fix) are open/unmerged; PR #37 contains the revision 3 orchestration/job-ledger design, also open/unmerged.
   - M0.5.4–M0.5.8 have Markdown task specifications and open linked research/design issues; implementation proofs are not complete.
   - No M0.5 workstream or proposed milestone below is claimed complete.
-- **Branches:** `develop` is the active integration branch; `forge-upstream` is the clean Card-Forge/forge reference branch created 2026-12-31; `master` is the current default branch during transition; `main` does not exist yet (see [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md)).
+- **Branches:** `master` is the Goldforge production/release branch; `develop` is the testing and integration branch; `forge-upstream` is the clean Card-Forge/forge reference branch created 2026-12-31. `master` remains the default branch; no `main` migration is planned (see [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md)).
 - **Decisions:** D-008 approves SQLite only as the architectural direction for the M0.5.3 authoritative ledger/accepted-result store; no dependency, driver, containment mechanism, snapshot tooling, or implementation is approved.
 
 ## Milestone structure
@@ -168,7 +168,7 @@ Each milestone is **Proposed** until the owner approves it. Dependencies are seq
 
 **Target:** Review upstream Card-Forge/forge changes on a monthly cycle aligned with upstream major releases; update the clean `forge-upstream` reference branch when appropriate; selectively evaluate relevant upstream changes for Goldforge.
 
-- Synchronizing `forge-upstream` never automatically merges or promotes changes into `develop`, `main`, `master`, or release artifacts.
+- Synchronizing `forge-upstream` never automatically merges or promotes changes into `develop`, `master`, or release artifacts.
 - A monthly synchronization does not require a monthly public release, and a problematic upstream release may be reviewed and deferred.
 - Goldforge integration happens through a reviewed upstream-integration branch and PR to `develop`, with compatibility/regression tests and documented intentional deviations.
 - Detailed procedure, automation, and current synchronization record are in [`REPOSITORY-GOVERNANCE.md`](REPOSITORY-GOVERNANCE.md).
