@@ -308,7 +308,7 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 ### Canonical-document conflict flagged
 
 - `docs/AGENT-HANDOFF.md` current-state wording previously said PR #40 remained open/unmerged and that final review/merge was pending; live GitHub confirms PR #40 merged at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6`. Current-state handoff text was corrected; historical work-log entries are preserved.
-- `docs/REPOSITORY-GOVERNANCE.md` still contains a stale "Current checkpoint after PR #37 merge and PR #40 reconciliation" statement saying PR #40 remains open/unmerged, while its dated "Open PRs at audit" snapshot is historical. This file was not edited because the task's allowed documentation updates were limited to the report/work log/handoff; correction is proposed as a separate documentation follow-up.
+- `docs/REPOSITORY-GOVERNANCE.md` still contains a stale "Current checkpoint after PR #37 merge and PR #40 reconciliation" statement saying PR #40 remains open/unmerged, while its dated "Open PRs at audit" snapshot is historical. This file was not edited because the task's allowed documentation updates were limited to the report/work log/handoff; correction is proposed as a separate documentation follow-up (completed in the same-day P27-1 documentation follow-up entry below).
 - `docs/MILESTONE-0.5-STATUS.md` "Source audit complete; runtime proof pending" wording should not be read as #26/#32 boundary approval; owner disposition remains open.
 - `docs/DECISIONS.md` D-001–D-011 remain at their stated approved scope; no audit proposal or M0.5.3 D1–D13/E1–E7 pending owner decision was promoted to approved.
 
@@ -328,4 +328,44 @@ Environment: Windows 11 amd64, PowerShell, Git for Windows, Python 3.15.2, GitHu
 - Owner review of `docs/M0.5-FOUNDATION-AUDIT.md` and disposition of proposals A-01–A-08 and unresolved M0.5.3 decisions; no boundary is frozen.
 - If separately authorized, run at most the smallest next proof first: P27-1 (resource/bootstrap closure/content regression) or P28-1 (read-only local-play dependency map). P27-2, P27-3, and P28-2 remain conditional/not authorized.
 - Separate documentation follow-up should correct the stale PR #40 current-state wording in `docs/REPOSITORY-GOVERNANCE.md` without rewriting historical records.
-- No issue/PR was created, closed, retargeted, merged, or commented on; no branch/workflow/protection/release changes were made; no commit or PR was created for this report.
+- No issue/PR was created, closed, retargeted, merged, or commented on; no branch/workflow/protection/release changes were made. At the time this entry was first written, no commit or PR had been created for this report. Subsequently, as separately authorized, the audit was committed and pushed to `develop` as commit `2b244dd8f8b6cc809436af050f759cde8e069754` (`docs: add combined M0.5 foundation audit`); `develop` and `origin/develop` aligned at that commit and no PR was opened for it.
+
+## 2027-01-01 - P27-1 follow-up: canonical-doc corrections and resource/bootstrap closure design
+
+**Agent:** OpenCode local agent
+**Task(s):** Combined #26/#32 audit follow-up: Part A canonical-document corrections and gate categories; Part B P27-1 resource/bootstrap closure, validation, bootstrap differential, and failure-classification research/design (documentation/research only)
+**Branch / starting commit:** `docs/m05-p27-1-resource-bootstrap`, created from `develop` at `2b244dd8f8b6cc809436af050f759cde8e069754` (the audit commit; documentation branch; no PR opened)
+**Files changed (documentation/research only):**
+- `docs/architecture/m0.5-p27-1-resource-bootstrap-closure.md` (new P27-1 research/design report)
+- `docs/M0.5-FOUNDATION-AUDIT.md` (gate categories, PR #40/governance follow-up wording, typo fix, link to P27-1 report, appendix/validation history)
+- `docs/REPOSITORY-GOVERNANCE.md` (stale PR #40 current checkpoint corrected; dated historical snapshot preserved)
+- `docs/AGENT-HANDOFF.md` (current state and checkpoint updated)
+- `docs/WORK-LOG.md` (audit no-commit state clarified; this entry appended)
+
+### Findings and delivered work
+
+- **Part A corrections:** Clarified that the combined-audit entry originally had no commit/PR, and that the audit was subsequently committed and pushed to `develop` at `2b244dd8f8b6cc809436af050f759cde8e069754` with no PR. Corrected `docs/REPOSITORY-GOVERNANCE.md` to record PR #40 merged at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6` (head `0ff3b11c817477d1b0d19e1b6beaf8876c42a9cf`) while preserving the dated audit snapshot. Aligned handoff/audit wording, fixed the `single-game result` typo, and revalidated all PR/branch references read-only. No issue or decision status changed.
+- **Gate categories clarified (proposed, not approved):** Foundation blockers = resource closure/validation, supported Commander workflow, and fresh-JVM isolation/repeatability contract. Capability investigations = event telemetry/AI decision tracing, and local human-vs-AI dependency/presentation. Operational/integration gates = upstream synchronization rehearsal, and M0.5.3 implementation/dependency/containment decisions. Auditors/agents must not imply every capability or operational gate must complete before a narrow headless foundation.
+- **Part B report delivered:** `docs/architecture/m0.5-p27-1-resource-bootstrap-closure.md` includes labeled evidence basis, executive findings, resource closure matrix, validation matrix, bootstrap differential (`HeadlessBootstrap` vs `FModel.initialize`/`loadDynamicGamedata`), failure-classification proposal, unresolved assumptions/risks, smallest recommended future proof sequence, explicit separate closure and validation acceptance criteria, evidence references, and freeze-sufficiency conclusion. It is linked from `docs/M0.5-FOUNDATION-AUDIT.md`.
+- **Closure conclusion:** not proven. Current worker manifest covers required/optional presence but leaves reachable reads outside it, including `blockdata/printsheets.txt`/Booster paths, conditional `cardsfolder/cardsfolder.zip`, lazy `blockdata/starters.txt`/`boosters-special.txt`, and embedded edition print-sheet data; optional/tag policy is unresolved.
+- **Validation conclusion:** not complete. `ResourceManifest` is presence/structure-only; prior-reported fixtures show empty/readme-only cardsfolder misclassified as user input (`deck-unknown-card`), readme-only tokenscripts failing mid-game as execution failure, empty `en-US.properties` producing `INVALID PROPERTY` lines, unknown-only `TypeLists.txt` shrinking types, malformed editions raising raw exceptions, and missing optional AI lists/printtags altering counts/tags without bootstrap failure. These prior tests were not rerun in this session.
+- **Bootstrap differential / failure classification / future proof:** report records shared init, intentionally omitted desktop init, unproven necessities, and upstream drift points; does not recommend extraction/rewrite without evidence. It proposes five failure classes with detection stages/diagnostics (not implemented) and a future proof sequence beginning with owner closure/validation policy decisions and test-only baseline revalidation. No freeze recommendation; evidence is not sufficient to freeze the resource/bootstrap portion of the provisional boundary.
+- **PR/branch revalidation (read-only `gh api` this session):** PR #33 (`c90d9917ae9d0f9b421c706b4b52105c4933d63d`), #34 (`0b98c450fbbe997e4239815e0e654fcbee719a77`), #35 (`cc27cc173afb19b00f3307448b288c58a794896e`), and #36 (`26f75ad20edc31f00e8f966fb7d90d45174c7b6c`, base `m05/worker-two-four-player`) remain open/unmerged; #37 merged at `b192d01260bc03c52894bef0c9cbd2dfea0b9142`; #40 merged at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6`; issues #26/#27/#28/#32/#41 remain open. #35/#36 are not on `develop`; `forge-upstream` was not changed. No issue/PR writes were made.
+
+### Commands run and results (current session)
+
+Environment: Windows 11 amd64, PowerShell, Git for Windows, Python 3.15.2, GitHub CLI (read-only). **No Maven/Java/worker/game/harness/CI/SQLite/containment/browser execution** was performed; all runtime/test behavior above is prior-reported, inspected, or inferred as labeled.
+
+- `git branch --show-current` / `git rev-parse HEAD` / `git rev-parse develop` / `git rev-parse origin/develop` — branch `docs/m05-p27-1-resource-bootstrap`; all three commit SHAs `2b244dd8f8b6cc809436af050f759cde8e069754`.
+- `gh api repos/cody15johnson/Goldforge/pulls/<n> --jq ...` for #33, #34, #35, #36, #37, #40 and `gh api repos/cody15johnson/Goldforge/issues/<n> --jq ...` for #26, #27, #28, #32, #41 — read-only metadata confirmed states/heads/bases/merges recorded above.
+- `git show 26f75ad20edc31f00e8f966fb7d90d45174c7b6c:...` and `rg`/read-only inspection of worker and Forge source/resources — source evidence for matrices; no files modified.
+- `git diff --check` — exit 0; only working-copy LF/CRLF warning for `docs/M0.5-FOUNDATION-AUDIT.md`, no whitespace errors.
+- Read-only Python Markdown validation over the four modified docs plus new P27-1 doc — `files=5 errors=0` (0 replacement characters, 0 broken relative links, 0 inconsistent Markdown table blocks); new P27-1 doc has 0 trailing-whitespace lines; required P27-1 sections present; original audit typo absent.
+- `git status --short --branch` — only the four modified docs and one untracked new doc under `docs/architecture/`; no source/resource/POM changes.
+
+### Remaining work and limitations
+
+- Owner review of the P27-1 report, audit/gate wording, and closure/validation policy; no foundation boundary is frozen.
+- If separately authorized, follow the P27-1 smallest future proof sequence (policy decisions first, then test-only fresh-JVM baseline revalidation, then any narrow worker-only validation proof). No implementation or snapshot/supervisor work is authorized.
+- Unresolved: `printsheets.txt`/Booster path scope, `cardsfolder.zip` pinning, lazy blockdata, optional list/tag/setlookup policy, validation ownership, partial-state/fresh-JVM constraint, and multi-seed optional-degradation sensitivity.
+- No current-session runtime proof; no PR created for this branch; no implementation/resource/dependency changes; no issue/decision statuses changed; provisional boundary not promoted. Branch sync was separately requested by the owner after the P27-1 research session.

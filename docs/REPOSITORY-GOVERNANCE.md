@@ -176,14 +176,15 @@ This reconciliation is informational and does not close/reopen issues, change PR
 **Documentation cross-links added to issues:** #1, #2, #4, #21, #25, #29, #32 (governance links and current classification/scope); issue #41 created as proposal. No missing M0.5 tracking gap was duplicated as a new issue.
 
 
-## Current checkpoint after PR #37 merge and PR #40 reconciliation (2026-12-31)
+## Current checkpoint after PR #37 and PR #40 merges (2026-12-31; stale PR #40 status corrected 2027-01-01)
 
 PR #37 was merged into `develop` on 2026-12-31 at merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`. Its revision 3 M0.5.3 orchestration/job-ledger design and D-008 are now part of `develop`. This is a documentation/design integration only; no Gate 1 implementation, SQLite dependency, process controller, snapshot tooling, or runtime changes were authorized.
 
+PR #40 (product vision, roadmap, scope, feature catalog, repository governance, and upstream-reference documentation) was merged into `develop` on 2026-12-31 at merge commit `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6` (head `0ff3b11c817477d1b0d19e1b6beaf8876c42a9cf`). The earlier 2026-12-31 wording in this checkpoint saying PR #40 remained open and awaited review was stale; it was corrected on 2027-01-01 without rewriting the dated historical audit snapshot above or historical work-log entries.
+
 The earlier “Open PRs at audit” list above is a historical snapshot from the governance audit, not the current PR state. At this checkpoint:
 - PR #33, #34, #35, and #36 remain open/unmerged (with #36 based on #35).
-- PR #37 is closed/merged into `develop`.
-- PR #40 remains open/unmerged; its documentation reconciliation with the updated `develop` is complete and it awaits final review and separate owner merge approval.
+- PR #37 and PR #40 are closed/merged into `develop`.
 
 The branch roles, upstream mirror, and no-`main` decision remain unchanged. No branch protections/rulesets or upstream-sync automation were enabled.
 
