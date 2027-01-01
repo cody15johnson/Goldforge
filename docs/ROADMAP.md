@@ -31,6 +31,7 @@ Each milestone is **Proposed** until the owner approves it. Dependencies are seq
 - Headless worker and orchestration direction: #27 and PR #37 design; implementation requires separate approval of the design's remaining owner decisions and Gate 1/Gate 2 tests.
 - Engine adapter (#M0.5.5), resource inventory/snapshots (M0.5.4), structured telemetry foundation (#12), AI controller seam (M0.5.7), and rules/correctness harness direction (#16).
 - Investigate, without committing to migration, foundation independence (#20) and alternate-engine comparisons (#9).
+- Use the research-only [Proliferate foundation comparison](PROLIFERATE-FOUNDATION-COMPARISON.md) as reference input for resource-closure, adapter, concurrency, packaging, and upstream-maintenance reviews; it does not change the Forge foundation direction or approve extraction.
 
 **Dependencies:** Legal/licensing and provenance review; owner decisions on foundation boundary and M0.5.3 items; host/build environment validation. No broad extraction or deletion before audits are reviewed.
 
