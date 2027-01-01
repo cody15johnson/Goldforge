@@ -284,3 +284,48 @@ Run M0.5.1 on the local development machine. Record exact environment, commands,
 - Final reviewed head after the documentation edits: `a1d44456f2fc0a113661e7b232fcdde58f2b1889` (subsequent work-log/governance status-only follow-up commits may advance this head). Branch comparison at that head was 22 commits ahead / 0 behind `develop`. PR #38 was closed unmerged as superseded. Four Java checks for the final documentation head were still running when last queried; recheck the newest head before merge.
 - Documentation-only. No source code, build files, dependencies, runtime behavior, branches/default settings/protections, workflows, releases, or production state changed.
 - PR #38 was closed unmerged as superseded. PR #40 was not merged and remains subject to owner approval.
+
+
+## 2027-01-01 - Combined #26/#32 foundation and Forge integration audit
+
+**Agent:** OpenCode local agent
+**Task(s):** Combined M0.5 research/design audit for issues #26 and #32 (no application/worker/Forge code changes)
+**Branch / commit inspected:** `develop` at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6` (working tree clean at start; ahead/behind state `develop...origin/develop` showed no divergence)
+**Reference mirror:** `origin/forge-upstream` at `e13175b6b7ea8a11a4c34b7d9e69b922d3181498` (`master` local at `2a9c0fb37947faab8b6733be16a1e34e1621b4fd`)
+**Files changed (documentation only):**
+- `docs/M0.5-FOUNDATION-AUDIT.md` (new combined report)
+- `docs/WORK-LOG.md` (this entry)
+- `docs/AGENT-HANDOFF.md` (current checkpoint and stale PR #40 current-state correction)
+
+### Findings and delivered report
+
+- Created `docs/M0.5-FOUNDATION-AUDIT.md` as the single durable synthesis of #26 and #32, readable without the issue threads. It includes: executive findings/overall assessment; a nine-area capability matrix (rules/game execution; card DB/identity/editions/scripts/tokens/format legality; deck loading/serialization/validation/Commander; AI controllers/profiles/role data/multi-seat; headless bootstrap/resource loading/runtime init; events/logs/telemetry/diagnostics/decision traces; determinism/RNG/IDs/seeds/repeatability; tests/fixtures/regression/rules invariants; desktop UI/local human-vs-AI/reusable presentation); eight separate upstream-conflict areas (bootstrap/static init; resource manifests/loading; AI configuration/controller construction; deck loading/validation; game lifecycle/event/telemetry access; build files/module dependencies; GUI dependencies/desktop packaging; card data/scripts/formats/artwork metadata update channels); eight ranked unresolved assumptions; a minimum foundation boundary explicitly labeled **PROVISIONAL — NOT APPROVED**; smallest next proof tasks tied to #27/#28 with allowed/prohibited changes and explicit non-claims; decision register separating accepted decisions from pending M0.5.3 decisions and provisional proposals; and conclusion on evidence sufficiency/blocking proofs.
+- Evidence basis clearly labeled: **Inspected** (source/docs/live metadata read this session), **Reported** (historical issue/PR build/test results, not rerun), **Experimentally verified (prior, reported)** (prior disposable experiments with recorded command/environment, not this session), and **Inferred**. Prior commands, test scopes, environment (Windows 11 amd64, LibericaJDK 17.0.21.1, Maven 3.9.16 offline, Python 3.15.2), and limitations are cited; no current-session Maven/Java/harness/runtime/CI/SQLite/containment tests were run.
+- Live GitHub metadata verified: PR #33 (`c90d9917ae9d0f9b421c706b4b52105c4933d63d`), #34 (`0b98c450fbbe997e4239815e0e654fcbee719a77`), #35 (`cc27cc173afb19b00f3307448b288c58a794896e`), and #36 (`26f75ad20edc31f00e8f966fb7d90d45174c7b6c`, live base `m05/worker-two-four-player`) remain open/unmerged; #37 merged at `b192d01260bc03c52894bef0c9cbd2dfea0b9142`; #40 merged at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6`. #36 is stacked on #35; the #27 comment saying its base was `develop` is noted as a reporting discrepancy. #26/#27/#28/#32/#41 remain open; #28 has only the initial dependency-audit hypothesis comment.
+- Worker branch source was inspected read-only via `git show origin/fix/m05-nonstacking-keyword-normalization:...`, not checked out. No Forge/worker/protocol/POM/resource/runtime files were modified.
+- Key unresolved findings: headless resource closure/content validation is unproven (presence-only manifest; `blockdata/printsheets.txt` absent from worker manifest; malformed/optional resource behavior documented from prior audit); Forge process-global static state, static IDs, RNG and caches require fresh-JVM isolation; `HeadlessBootstrap` duplicates a subset of `FModel` initialization with future upstream drift risk; additive event/telemetry/AI-decision-trace seams are unproven; #28 local human-vs-AI remains a separate GUI-coupled capability with no implementation proof; worker proof covers only narrow fresh-JVM 2/4-seat Commander AI-vs-AI; upstream sync manageability for the worker has not been rehearsed. No evidence supports broad extraction/rewrite or `forge-gui` removal. The report's proposed proofs (P27-1/P27-2/P27-3/P28-1/then P28-2) and proposals A-01–A-08 are provisional and not authorized.
+
+### Canonical-document conflict flagged
+
+- `docs/AGENT-HANDOFF.md` current-state wording previously said PR #40 remained open/unmerged and that final review/merge was pending; live GitHub confirms PR #40 merged at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6`. Current-state handoff text was corrected; historical work-log entries are preserved.
+- `docs/REPOSITORY-GOVERNANCE.md` still contains a stale "Current checkpoint after PR #37 merge and PR #40 reconciliation" statement saying PR #40 remains open/unmerged, while its dated "Open PRs at audit" snapshot is historical. This file was not edited because the task's allowed documentation updates were limited to the report/work log/handoff; correction is proposed as a separate documentation follow-up.
+- `docs/MILESTONE-0.5-STATUS.md` "Source audit complete; runtime proof pending" wording should not be read as #26/#32 boundary approval; owner disposition remains open.
+- `docs/DECISIONS.md` D-001–D-011 remain at their stated approved scope; no audit proposal or M0.5.3 D1–D13/E1–E7 pending owner decision was promoted to approved.
+
+### Commands run and results (current session)
+
+Environment: Windows 11 amd64, PowerShell, Git for Windows, Python 3.15.2, GitHub CLI. Source/doc/metadata inspection only; **no Maven/Java/game/worker/CI execution**.
+
+- `git status --short --branch`; `git rev-parse HEAD`, `git rev-parse master`, `git rev-parse origin/forge-upstream`; `git log -1 --oneline` — confirmed `develop` clean at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6` at start; mirror/master SHAs recorded above.
+- `gh api repos/cody15johnson/Goldforge/issues/<n>` and `/comments`; `gh api repos/cody15johnson/Goldforge/issues/comments/<id>`; `gh api repos/cody15johnson/Goldforge/pulls/<n>` — inspected issue/PR live state and cited comments (no writes).
+- `git show origin/fix/m05-nonstacking-keyword-normalization:<path>` and resource inventory/search commands over `forge-core`, `forge-game`, `forge-ai`, `forge-gui`, `forge-gui-desktop`, `forge-gui/res`, root and module POMs — source/metadata inspection only.
+- Python read-only report check over `docs/M0.5-FOUNDATION-AUDIT.md`: 735 lines; 0 replacement characters; 11 total links (all external, 0 local/broken); bad-domain check false; 0 inconsistent table blocks; all eight required section headings present.
+- `git diff --check` — passed with no output after removing trailing spaces introduced in the handoff update.
+- `git status --short --branch` after edits — only `docs/M0.5-FOUNDATION-AUDIT.md` (untracked/new), `docs/AGENT-HANDOFF.md` (modified), and `docs/WORK-LOG.md` (modified) expected; no code/resource/POM changes.
+
+### Remaining work and next actions
+
+- Owner review of `docs/M0.5-FOUNDATION-AUDIT.md` and disposition of proposals A-01–A-08 and unresolved M0.5.3 decisions; no boundary is frozen.
+- If separately authorized, run at most the smallest next proof first: P27-1 (resource/bootstrap closure/content regression) or P28-1 (read-only local-play dependency map). P27-2, P27-3, and P28-2 remain conditional/not authorized.
+- Separate documentation follow-up should correct the stale PR #40 current-state wording in `docs/REPOSITORY-GOVERNANCE.md` without rewriting historical records.
+- No issue/PR was created, closed, retargeted, merged, or commented on; no branch/workflow/protection/release changes were made; no commit or PR was created for this report.

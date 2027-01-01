@@ -8,9 +8,10 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Production/release branch: `master` (also GitHub default). Testing/integration branch: `develop`. Clean upstream reference: `forge-upstream`. No `main` migration is planned.
 - Current milestone: M0.5 — architecture proof-of-concept; not complete.
 - PR #37 (revision 3 M0.5.3 orchestration/job-ledger design) merged into `develop` on 2026-12-31 at `b192d01260bc03c52894bef0c9cbd2dfea0b9142`. This integrated documentation and D-008 only. SQLite is approved as the architectural direction for the authoritative orchestration ledger/accepted-result store; no JDBC dependency, packaging, native loading, containment mechanism, snapshot tooling, Gate 1 implementation, or runtime change is approved.
-- PR #40 (product vision, roadmap, scope, feature catalog, repository governance, and upstream-reference documentation) remains open/unmerged. Its branch has been reconciled with the post-#37 `develop`; final review corrections are being applied, after which it requires a fresh diff/CI check and explicit owner merge approval.
-- PR #38 is a duplicate initial product-documentation PR and is superseded by the canonical root-level `docs/` set in PR #40. The owner has already placed ChatGPT project guidelines in the Project instructions, so no repository copy is required. PR #38 was closed unmerged as superseded after the canonical PR #40 documentation preserved the useful non-duplicate status information.
-- PR #35 (single-request two-/four-player `forge-worker`) remains open/unmerged. PR #36 (keyword-normalization fix) remains open/unmerged and is stacked on #35. PR #33 and #34 remain open/unmerged; #33 is an older runner experiment and is not current-worker validation.
+- PR #40 (product vision, roadmap, scope, feature catalog, repository governance, and upstream-reference documentation) was merged into `develop` on 2026-12-31 at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6` (head `0ff3b11c817477d1b0d19e1b6beaf8876c42a9cf`). Its root-level `docs/` set is canonical. Some historical/current-state wording in `docs/REPOSITORY-GOVERNANCE.md` still says PR #40 is open; see the latest checkpoint for the flagged documentation follow-up.
+- PR #38 was a duplicate initial product-documentation PR, closed unmerged as superseded by the canonical root-level `docs/` set. The owner already placed ChatGPT project guidelines in Project instructions, so no repository copy is required.
+- PR #35 (single-request two-/four-player `forge-worker`) remains open/unmerged at `cc27cc173afb19b00f3307448b288c58a794896e`. PR #36 (keyword-normalization fix) remains open/unmerged at `26f75ad20edc31f00e8f966fb7d90d45174c7b6c` and is stacked on #35 (live GitHub API base `m05/worker-two-four-player`). PR #33 and #34 remain open/unmerged; #33 is an older runner experiment and is not current-worker validation.
+- Combined #26/#32 foundation/integration audit report delivered at `docs/M0.5-FOUNDATION-AUDIT.md`; its minimum foundation boundary is **provisional — not approved**. #26/#27/#28/#32 remain open and no extraction/rewrite/boundary decision is authorized.
 - Current-worker supervision audit completed; its nine tested scenarios and limitations are recorded in issues #27/#31 and the M0.5.3 design. No durable orchestration implementation, multi-worker scaling proof, or Gate 1/Gate 2 implementation exists.
 - Deployment direction: polished desktop application strongly preferred; browser deployment exploratory pending runtime/UI-engine evidence. Keep the core local-first; no browser-first or hosted-service architecture is approved.
 - AI direction: Forge AI is the initial baseline/fallback; stronger independent Goldforge AI is a long-term goal.
@@ -26,6 +27,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - `docs/REPOSITORY-GOVERNANCE.md`
 - `docs/ARCHITECTURE.md`
 - `docs/DECISIONS.md`
+- `docs/M0.5-FOUNDATION-AUDIT.md` (combined #26/#32 audit; provisional boundary — not approved)
 - `docs/MILESTONE-0.5-STATUS.md`
 - `docs/MILESTONE-0.5-BACKLOG.md`
 - The relevant file under `docs/issues/`
@@ -34,13 +36,33 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 
 GitHub Issues are enabled and are the active task trackers. The Markdown files under `docs/issues/` remain detailed in-repository specifications and collaboration records. Keep the task records, issue comments, work log, and this handoff synchronized for substantial work. Search before creating duplicate issues.
 
-## Latest verified checkpoint — 2026-12-31
+## Latest verified checkpoint - 2027-01-01
 
-- PR #37 is merged into `develop`; merge commit `b192d01260bc03c52894bef0c9cbd2dfea0b9142`. The merged design is `docs/architecture/m0.5.3-orchestration-and-job-ledger.md` revision 3. D-008 approves SQLite as architectural direction only. The design's 39-row failure-injection matrix is a plan, not tests run. No Maven build, Gate 1/Gate 2 tests, SQLite runtime/WAL/backup/power-loss validation, or Windows Job Object tests were run as part of PR #37.
-- PR #35 remains open/unmerged at `cc27cc173afb19b00f3307448b288c58a794896e`; PR #36 remains open/unmerged at `26f75ad20edc31f00e8f966fb7d90d45174c7b6c`, based on #35. Their existing reported worker/game tests and proof limitations remain as documented in their PRs and work records; do not imply they are integrated into `develop`.
-- PR #33 and #34 remain open/unmerged. PR #33 concerns the older `forge-gui-desktop` `SimulateMatch` path, not the current `forge-worker`.
-- PR #40 is the current documentation/governance review. Its original branch diverged from the post-#37 `develop`; the reconciliation brought the latest `develop` into its branch and resolved the shared docs without merging PR #40.
-- `forge-upstream` remains a reference-only mirror of upstream Forge at the recorded audit SHA. Monthly synchronization is a target/process, not an auto-merge or release mandate.
+**Agent:** OpenCode local agent
+**Task(s):** Combined #26/#32 foundation and Forge integration audit (M0.5 research/design only)
+**Branch / commit inspected:** `develop` at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6`
+**Working tree:** dirty - documentation-only changes pending owner review: new `docs/M0.5-FOUNDATION-AUDIT.md`, appended `docs/WORK-LOG.md`, updated `docs/AGENT-HANDOFF.md`. No source/POM/resource/runtime changes.
+
+### Findings / implemented
+
+- Delivered `docs/M0.5-FOUNDATION-AUDIT.md` with all required sections: executive assessment, nine-area capability matrix, eight-area upstream-conflict inventory, ranked unresolved assumptions, **PROVISIONAL — NOT APPROVED** minimum foundation boundary, next proof tasks tied to #27/#28, decision register, and evidence-sufficiency conclusion.
+- Audit is source/metadata/document inspection only. **No Maven build, Java/worker/game run, harness, CI, SQLite, Browser, or containment test was run in this session.** All runtime/test claims are attributed as reported in prior issue/PR comments with prior commands/environment; no current-session test pass is claimed.
+- Live GitHub metadata confirms PR #37 merged (`b192d01260bc03c52894bef0c9cbd2dfea0b9142`) and PR #40 merged (`637ba6c7748e082bcc03b082cb0fcfc2988dc8d6`); PR #33 (`c90d9917ae9d0f9b421c706b4b52105c4933d63d`), #34 (`0b98c450fbbe997e4239815e0e654fcbee719a77`), #35 (`cc27cc173afb19b00f3307448b288c58a794896e`), and #36 (`26f75ad20edc31f00e8f966fb7d90d45174c7b6c`) remain open/unmerged. #36's live base is `m05/worker-two-four-player` (stacked on #35).
+- Key unresolved risks: complete headless resource closure/content validation (presence-only manifest; `blockdata/printsheets.txt` not in worker manifest); process-global Forge static state/IDs/RNG requiring fresh-JVM isolation; duplicated `FModel`/`HeadlessBootstrap` initialization and future upstream drift; unproven additive telemetry/AI decision-trace seam; unproven #28 local human-vs-AI separation; narrow 2/4-seat Commander workflow evidence; upstream sync not rehearsed for worker. No evidence supports broad extraction/rewrite or `forge-gui` removal.
+- Proposed next proofs (not authorized): P27-1 resource/bootstrap closure/content regression, P27-2 additive telemetry/decision-trace spike, P27-3 fresh-JVM determinism/Commander matrix, P28-1 local-play dependency map, then conditional P28-2 narrow desktop proof. See Section 6 of the report.
+- **Canonical-doc conflict flagged:** `docs/REPOSITORY-GOVERNANCE.md` current-checkpoint text still says PR #40 remains open/unmerged, while live GitHub API confirms it merged at `637ba6c...`. Historical sections/work-log entries are preserved; this handoff's current state was corrected. `docs/MILESTONE-0.5-STATUS.md` "Source audit complete" wording should not be read as #26/#32 boundary approval. `docs/REPOSITORY-GOVERNANCE.md` was not edited in this task (out of allowed doc-update scope) and needs a separate current-state correction.
+- Prior state retained: PR #37 merged with design revision 3; D-008 SQLite architectural direction only (no JDBC/driver/containment/snapshot/Gate 1/Gate 2 implementation approved); #41 remains open for protections/sync automation/tracking gaps; `forge-upstream` remains the clean upstream reference mirror (`e13175b6b7ea8a11a4c34b7d9e69b922d3181498`); monthly sync manual baseline remains authoritative.
+
+### Safeguards / deliberately not changed
+
+- No source code, Forge source, worker/protocol/orchestration code, POM/dependencies, runtime config, resources, branches, workflows, protections, issues, PRs, or other canonical docs were changed.
+- No issue/PR was created, closed, merged, retargeted, or commented on; no production/release action taken.
+- The provisional boundary and audit proposals are **not approved decisions**; D-001–D-011 remain at their existing approved scope.
+
+### Next action
+
+- Owner review of `docs/M0.5-FOUNDATION-AUDIT.md` and disposition of its proposals/unresolved decisions; separately authorize at most the smallest next proof (P27-1 or P28-1) before any code/resource change.
+- Separate documentation follow-up may correct stale PR #40 current-state wording in `docs/REPOSITORY-GOVERNANCE.md` while preserving its historical snapshot/work-log entries.
 
 ## Current M0.5 work queue
 
