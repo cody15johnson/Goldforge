@@ -38,3 +38,12 @@ Scryfall is a candidate primary source for card metadata and Oracle text, subjec
 - Keep user data local by default where practical.
 - Require explicit user approval before applying recommended deck changes.
 - Make autonomous optimization opt-in and constrained.
+
+
+## Reference-project findings — Proliferate (2027-01-01)
+
+The research-only [Proliferate foundation comparison](PROLIFERATE-FOUNDATION-COMPARISON.md) confirms that a separate product UI does not necessarily remove Forge GUI modules or dependencies. Proliferate's normal desktop path still selects Forge's `GuiDesktop` adapter and builds `forge-gui-desktop`; its custom `ForgeHeadlessGui` is an alternate Android/explicit-headless path. Its packaging filters selected unused resources, but that is distinct from module/classpath reduction.
+
+Proliferate also maintains a substantial overlay against a pinned Forge revision (159 Java source files and 71 resource files), with patch fingerprints and package verification. Its patch notes document a real shared-token-cache race exposed by concurrent games. These are useful lessons for patch provenance and concurrency testing, not a reason to adopt its full patch/build approach.
+
+Goldforge's experimental worker has a narrower no-`forge-gui` runtime path, but that proof remains on unmerged PR branches and still consumes resources from `forge-gui/res`. The bootstrap and resource-closure risks in the M0.5 audit remain open. No foundation, extraction, dependency, or implementation decision is changed by this comparison.

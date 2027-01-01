@@ -7,6 +7,7 @@ This file is the current, compact handoff between ChatGPT, the repository owner,
 - Project: Goldforge, a standalone Forge-derived MTG deck-testing, analysis, and recommendation application; Commander first.
 - Production/release branch: `master` (also GitHub default). Testing/integration branch: `develop`. Clean upstream reference: `forge-upstream`. No `main` migration is planned.
 - Current milestone: M0.5 — architecture proof-of-concept; not complete.
+- Research-only Proliferate comparison delivered in `docs/PROLIFERATE-FOUNDATION-COMPARISON.md`: Proliferate replaces the user-facing Forge application but retains the `forge-gui-desktop` build/default `GuiDesktop` path; it trims selected packaged resources and carries a large pinned Forge overlay. Goldforge's no-`forge-gui` worker path is narrower but remains unmerged and resource/bootstrap closure is unresolved. No foundation decision changed.
 - PR #37 (revision 3 M0.5.3 orchestration/job-ledger design) merged into `develop` on 2026-12-31 at `b192d01260bc03c52894bef0c9cbd2dfea0b9142`. This integrated documentation and D-008 only. SQLite is approved as the architectural direction for the authoritative orchestration ledger/accepted-result store; no JDBC dependency, packaging, native loading, containment mechanism, snapshot tooling, Gate 1 implementation, or runtime change is approved.
 - PR #40 (product vision, roadmap, scope, feature catalog, repository governance, and upstream-reference documentation) was merged into `develop` on 2026-12-31 at `637ba6c7748e082bcc03b082cb0fcfc2988dc8d6` (head `0ff3b11c817477d1b0d19e1b6beaf8876c42a9cf`). Its root-level `docs/` set is canonical. Some historical/current-state wording in `docs/REPOSITORY-GOVERNANCE.md` still says PR #40 is open; see the latest checkpoint for the flagged documentation follow-up.
 - PR #38 was a duplicate initial product-documentation PR, closed unmerged as superseded by the canonical root-level `docs/` set. The owner already placed ChatGPT project guidelines in Project instructions, so no repository copy is required.
@@ -63,6 +64,33 @@ GitHub Issues are enabled and are the active task trackers. The Markdown files u
 
 - Owner review of `docs/M0.5-FOUNDATION-AUDIT.md` and disposition of its proposals/unresolved decisions; separately authorize at most the smallest next proof (P27-1 or P28-1) before any code/resource change.
 - Separate documentation follow-up may correct stale PR #40 current-state wording in `docs/REPOSITORY-GOVERNANCE.md` while preserving its historical snapshot/work-log entries.
+
+## Latest verified checkpoint — 2027-01-01 Proliferate comparison
+
+**Agent:** ChatGPT  
+**Task:** M0.5 research/source comparison and documentation only  
+**Branch:** `research/proliferate-forge-foundation-comparison` (based on `develop` at `2b244dd8f8b6cc809436af050f759cde8e069754`)  
+**Reference:** Proliferate `main` at `3edd76a209c3f30062ab3a65c2a89c547e0fddb3`; Forge baseline `59f88f8f8e79f15e79fb993e5833ef74e2a562d0`; Goldforge `forge-upstream` at `76c6d508aa37b6257b91bdb09289c8195bb6ce7a`.
+
+### Findings / documentation
+
+- Added `docs/PROLIFERATE-FOUNDATION-COMPARISON.md` with source-based comparison, resource exclusions, build/GUI boundary, patch inventory, upstream distance, concurrency lesson, Goldforge worker comparison, recommendations, and limitations.
+- Updated `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, and `docs/M0.5-FOUNDATION-AUDIT.md` to link and preserve the findings without promoting proposals into decisions.
+- Proliferate's normal desktop path uses `GuiDesktop` and builds `forge-gui-desktop`; its `ForgeHeadlessGui` is an alternate Android/explicit-headless path. Its packaging removes selected resources, not Forge modules.
+- Proliferate has 159 Java and 71 non-Java patch payload files. Its pinned Forge baseline is 74 commits behind the inspected Goldforge upstream reference.
+- Goldforge's worker proof avoids `forge-gui` on its tested path, but remains on unmerged PRs #34–#36 and continues to read resources from `forge-gui/res`. Resource closure and bootstrap drift remain unresolved.
+- Proliferate documents a shared token-cache concurrency race and patch. Treat this as a reported reference-project finding, not a defect independently reproduced in Goldforge.
+
+### Evidence and limitations
+
+- Inspected Proliferate repository source/tree, patch README, launcher, GUI adapters, packaging script, Goldforge POMs/worker proof source, M0.5 audit, and live PR metadata.
+- GitHub commit comparison reports 74 commits from Proliferate's pinned Forge baseline to Goldforge's current `forge-upstream` head.
+- No Maven dependency tree, build, game execution, package measurement, patch refresh, or concurrency stress test was run. This is a static source/repository comparison.
+- Documentation-only PR #42 is open for review; it has not been merged. No code, POM, resource, runtime, existing issue/PR, release, or production branch was changed. No foundation or scope decision was changed.
+
+### Next action
+
+- Review the comparison report alongside the M0.5 audit. Continue P27-1 as a separately assessed resource/bootstrap proof; use Proliferate as a reference, not as a replacement for Goldforge-specific evidence. Keep the provisional foundation boundary unapproved.
 
 ## Current M0.5 work queue
 
