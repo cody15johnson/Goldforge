@@ -86,7 +86,7 @@ GitHub Issues are enabled and are the active task trackers. The Markdown files u
 - Inspected Proliferate repository source/tree, patch README, launcher, GUI adapters, packaging script, Goldforge POMs/worker proof source, M0.5 audit, and live PR metadata.
 - GitHub commit comparison reports 74 commits from Proliferate's pinned Forge baseline to Goldforge's current `forge-upstream` head.
 - No Maven dependency tree, build, game execution, package measurement, patch refresh, or concurrency stress test was run. This is a static source/repository comparison.
-- No code, POM, resource, runtime, issue, PR, merge, release, or production branch was changed. No foundation or scope decision was changed.
+- Documentation-only PR #42 is open for review; it has not been merged. No code, POM, resource, runtime, existing issue/PR, release, or production branch was changed. No foundation or scope decision was changed.
 
 ### Next action
 
