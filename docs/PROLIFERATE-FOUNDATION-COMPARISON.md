@@ -7,7 +7,7 @@
 **Proliferate inspected:** `cmiles7888/Proliferate` `main` at `3edd76a209c3f30062ab3a65c2a89c547e0fddb3` (Proliferate 0.3.9)  
 **Proliferate Forge baseline:** `59f88f8f8e79f15e79fb993e5833ef74e2a562d0` (`engine/FORGE_COMMIT`)  
 **Goldforge upstream reference:** `forge-upstream` at `76c6d508aa37b6257b91bdb09289c8195bb6ce7a`  
-**Related Goldforge work:** M0.5 combined #26/#32 audit; PRs #34–#36 (headless worker proof, open/unmerged at inspection); P27-1 resource/bootstrap closure work remains on its separate documentation branch.
+**Related Goldforge work:** M0.5 combined #26/#32 audit; PRs #34–#36 (headless worker proof, open/unmerged at inspection); P27-1 follow-up documentation remains separately on `docs/m05-p27-1-resource-bootstrap` at `8556d0c84c774596823eb43846ff4461415b86fb` (one commit ahead of `develop` at inspection).
 
 ## 1. Executive findings
 
