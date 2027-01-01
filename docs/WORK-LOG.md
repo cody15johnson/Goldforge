@@ -329,3 +329,37 @@ Environment: Windows 11 amd64, PowerShell, Git for Windows, Python 3.15.2, GitHu
 - If separately authorized, run at most the smallest next proof first: P27-1 (resource/bootstrap closure/content regression) or P28-1 (read-only local-play dependency map). P27-2, P27-3, and P28-2 remain conditional/not authorized.
 - Separate documentation follow-up should correct the stale PR #40 current-state wording in `docs/REPOSITORY-GOVERNANCE.md` without rewriting historical records.
 - No issue/PR was created, closed, retargeted, merged, or commented on; no branch/workflow/protection/release changes were made; no commit or PR was created for this report.
+
+
+## 2027-01-01 — Proliferate / Forge foundation comparison
+
+**Agent:** ChatGPT  
+**Task type:** M0.5 research/source comparison and documentation only  
+**Branch:** `research/proliferate-forge-foundation-comparison` (based on `develop` at `2b244dd8f8b6cc809436af050f759cde8e069754`)  
+**References:** Proliferate `main` `3edd76a209c3f30062ab3a65c2a89c547e0fddb3`; Proliferate Forge baseline `59f88f8f8e79f15e79fb993e5833ef74e2a562d0`; Goldforge `forge-upstream` `76c6d508aa37b6257b91bdb09289c8195bb6ce7a`.
+
+### Changes
+
+- Added `docs/PROLIFERATE-FOUNDATION-COMPARISON.md`.
+- Updated `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/M0.5-FOUNDATION-AUDIT.md`, and `docs/AGENT-HANDOFF.md` with the research-only findings and links.
+- No product decision, foundation boundary, scope classification, or implementation authorization was changed.
+
+### Comparison results
+
+- Proliferate's normal desktop path still uses Forge's `GuiDesktop` adapter and builds `forge-gui-desktop`; `ForgeHeadlessGui` is an alternate Android/explicit-headless path.
+- Proliferate trims selected resources at packaging time (card-name translations, music, Swing skins, machine-local state, developer fixtures) but does not establish source-module or dependency removal.
+- Its patch tree contains 159 Java source overlays and 71 non-Java resource/card-script overlays. Launcher fingerprinting and package verification provide patch-integrity checks; the overlays remain a substantial upstream maintenance surface.
+- Its pinned Forge commit is 74 commits behind the inspected Goldforge `forge-upstream` head. This is history distance only, not a compatibility or conflict result.
+- Proliferate documents a shared token-cache race discovered under concurrent games. This is a reference-project report, not an independently reproduced Goldforge defect.
+- Goldforge's experimental worker avoids `forge-gui` on its tested path but is not integrated into `develop`; PRs #34–#36 remain open/unmerged. It still reads resources from `forge-gui/res`, and resource closure/bootstrap drift remain unresolved.
+
+### Evidence, commands, and limitations
+
+- Inspected GitHub repository trees, source files (`Launcher.java`, `LiveGame.java`, `Platform.java`, `ForgeHeadlessGui.java`), `tools/package-app.ps1`, Proliferate patch README, Goldforge POMs and worker proof source, and live PR metadata.
+- Ran GitHub commit comparison `Card-Forge/forge: 59f88f8... → 76c6d50...`; result: 74 commits ahead.
+- No local checkout, Maven build, Maven dependency-tree command, class-load trace, game execution, package-size measurement, patch-refresh rehearsal, or concurrency stress test was run. This was a static source/repository comparison.
+- No Forge/Goldforge application code, POM, dependency, resource, runtime configuration, issue, existing PR, merge, release, or production branch was changed. A documentation-only review branch was created; no merge or production promotion was performed.
+
+### Next action
+
+Review the comparison alongside the combined M0.5 audit. Continue P27-1 as a separately assessed resource/bootstrap proof. Treat Proliferate as an architectural and maintenance reference, not a replacement foundation or a shortcut around Goldforge-specific evidence.
