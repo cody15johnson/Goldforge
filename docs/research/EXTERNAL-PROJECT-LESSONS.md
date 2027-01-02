@@ -275,3 +275,32 @@ Repository: https://github.com/cmiles7888/Proliferate
 **Goldforge application:** Keep Proliferate as a primary product reference alongside Grimório. Adopt the workflow patterns for deck import/validation, batch testing, reporting, local run history, card-data update safety, and reviewed Forge refreshes. Improve on it with immutable run provenance, validated paired experiments, exact-versus-inferred outcomes, trust/coverage reporting, and simulation-backed recommendations. Do not decide to fork it without a separate cost, licensing, architecture, and upstream-maintenance comparison.
 
 A deeper, dated source-level audit—including RNG findings, optimizer candidate provenance, updater behavior, engine-refresh workflow, application-shell assessment, and statistical caveats—is recorded in [Goldforge issue #11](https://github.com/cody15johnson/Goldforge/issues/11).
+
+### IronSmith — compiler-first rules-engine and browser-play reference
+
+Repository: https://github.com/Chiplis/ironsmith  
+Initial inspected revision: `65c253e64a8701e408b2665fe99cb091c7f5d020` (2027-01-01)  
+Goldforge tracking: [Issue #43](https://github.com/cody15johnson/Goldforge/issues/43)  
+Initial audit: [IRONSMITH-INITIAL-DESIGN-AUDIT.md](IRONSMITH-INITIAL-DESIGN-AUDIT.md)
+
+**Why it matters:** IronSmith is a useful independent comparison because it takes a substantially different approach from Forge: Oracle text is compiled through a staged Rust pipeline into executable card definitions, consumed by a deterministic rules engine, and packaged for browser execution. Its strongest immediate reference value is architectural separation and the way it exposes card support, reproducible positions, and diagnostics to users.
+
+**Promising design lessons (initial source-level review)**
+- Keep card-text source preparation, syntax/grammar recognition, typed semantic representation, reference resolution, and runtime lowering as explicit phases. Keep one facade responsible for composing the phases so dependency direction remains acyclic.
+- Preserve source provenance and spans through parsing. Typed semantic facts should drive behavior; diagnostic annotations should remain diagnostic/presentation metadata.
+- Compile card definitions ahead of gameplay and distribute them as versioned/bundled artifacts. The indexed catalogue uses independently compressed chunks, lazy reads, bounded cache retention, and structural range/size validation.
+- Keep the runtime engine independent of a concrete card registry through a narrow catalogue interface.
+- Make support/fidelity thresholds and unsupported-card diagnostics visible. A card-support score is an eligibility signal, not proof of rules correctness.
+- Treat deterministic seeds, exact board snapshots, puzzle links, and event/diagnostic reports as first-class debugging and experiment workflows.
+- Separate ordinary multiplayer trust assumptions from stronger verification modes; describe precisely what is and is not verified.
+
+**Limitations and cautions**
+- The public README's broad format/card-support statements are project claims, not independently validated here. Its seeded Random Game feature is described as 1v1 even though separate multiplayer lobbies describe Commander games with up to four players.
+- The browser UI is the primary documented experience. Native desktop packaging and Goldforge-style headless batch orchestration have not been demonstrated in this review.
+- The local duel AI is a distinct heuristic/search-based component. The AI README itself reports a 50–43–3 result over 96 scheduled games against a previous checkpoint and says this did not establish a statistically significant advantage. This is not evidence of strong Commander AI.
+- The README states the verified multiplayer protocol has not had an independent security review and lists meaningful limitations. Do not treat cryptographic claims as a security certification.
+- Root licensing is dual `BUSL-1.1 OR AGPL-3.0-or-later`; individual Rust/UI packages declare AGPL, the Forge AI port is separately GPL-3.0-or-later, and vendored components have their own licenses. Do not assume uniform licensing or reuse permission.
+- GitHub reports a very large repository size. The current audit has not attributed that size to history, assets, generated artifacts, or other content; investigate before considering checkout/build costs.
+
+**Goldforge application:** Retain IronSmith as an architecture and product-design reference, not a replacement foundation. The most transferable concepts are staged compilation with provenance, precompiled immutable card artifacts, lazy catalogue access, narrow engine/catalogue interfaces, explicit support gates, reproducible board fixtures, and user-facing diagnostics. Forge remains the authoritative engine. No implementation, dependency, port, or foundation change is implied.
+
