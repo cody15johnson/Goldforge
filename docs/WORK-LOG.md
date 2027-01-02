@@ -452,3 +452,46 @@ Environment: Windows 11 amd64, PowerShell, Git for Windows, Python 3.15.2, GitHu
 - All behavioral/runtime observations remain **Tested (prior, reported)**, **Reported**, **Inspected** (static source behavior), or **Inferred** as labeled; no current-session runtime proof. No Booster/printsheet runtime fixture has ever been run; AI-list behavior on missing/malformed data and localization simulation impact remain unproven beyond cited prior fixtures/source. `RP-1` through `RP-11` remain unresolved; RP-3 preferred direction is input only; foundation boundary remains provisional/unapproved.
 - No Forge/source/resource/worker/manifest/protocol/test/POM/dependency/snapshot/validation/diagnostics/supervisor/result-schema implementation; no approval of any RP decision; no closure proof authorization/execution; no push, PR creation, merge, issue close, comment, or other GitHub/branch-state write; no interaction with PR #35/#36/#42 or other worker branches; no resource additions/removals/modifications.
 - Next: owner review of revised `docs/architecture/m0.5-resource-policy-proposal.md`; decide RP-1 through RP-11 (including RP-3 preferred direction confirmation and RP-2 Booster/printsheet scope and experiment authorization); only then separately authorize a test-only closure proof per Section 9 on a named worker head/snapshot; implementation remains separately authorized later.
+
+## 2027-01-02 — P27-1 resource-policy decisions approved; bounded proof authorized
+
+**Agent:** ChatGPT  
+**Branch:** `docs/m05-resource-policy-proposal`  
+**Starting remote head:** `b9b4bdb72091ecedc3ba173797e854b532028ed9`  
+**Task type:** Documentation / decision recording  
+**Files updated:** Resource policy proposal, P27-1 closure report, combined foundation audit, work log, agent handoff.
+
+### Owner decisions recorded
+
+The owner confirmed the consolidated RP-1 through RP-11 decision register:
+- RP-1 B: preserve and validate `cardsfolder/cardsfolder.zip`.
+- RP-2 A: preserve Booster effects; require/validate `printsheets.txt` for supported paths.
+- RP-3 A: require all four AI resource files for normal simulations; no silent normal acceptance with missing/invalid AI data and no automatic degraded-AI fallback.
+- RP-4 A (clarified): preserve starters/special-booster resources in the broader ecosystem; not mandatory for initial Commander bootstrap absent a demonstrated dependency; promote when a supported path needs them.
+- RP-5 A: preserve print tags/set lookup, track integrity, and apply separate optional-resource policies.
+- RP-6 A: layered structural, semantic, and snapshot/change validation; counts/inventories/hashes support integrity and anomaly detection, not arbitrary thresholds; prefer Forge loaders.
+- RP-7 A: layered publisher, supervisor, worker/Forge, and result-acceptance responsibilities.
+- RP-8 A: structured failure stage/cause/resource/degradation diagnostics while preserving existing worker status/exit-code compatibility.
+- RP-9 B: require full core-format resource parity to support future format expansion; this does not imply other formats are already implemented or tested.
+- RP-10 A: fail closed for invalid required resources; optional resources follow individually defined degradation policies.
+- RP-11 A: authorize the bounded five-stage/T-01..T-12 test-only resource-closure proof.
+
+### Scope and safeguards
+
+- This update records policy approval and proof authorization only. It does not claim that the current worker/snapshot/supervisor/result-acceptance implementation complies.
+- The authorized proof is limited to controlled fresh-JVM experiments and temporary external fixtures under Section 9 of the proposal. It does not authorize production implementation, Forge shared-source/resource edits, worker protocol/schema changes, broad harness/architecture expansion, or changes outside the defined matrix.
+- No resource fixture, source, worker, manifest, protocol, build, dependency, SQLite, containment, or runtime file was changed.
+- No issue/PR was created, modified, closed, or merged. No pull request was opened.
+
+### Validation and evidence
+
+- Fetched and inspected the live branch head and all five target documents before editing.
+- Applied deterministic section/marker replacements; each required source marker was checked for uniqueness.
+- Documentation-only edits prepared for the five named files. No Maven, Java, worker, game, harness, or runtime resource test was run. RP-11 remains authorized but unexecuted.
+- The branch update uses the previously verified head as an expected-SHA guard; if the branch moved, it must be reconciled rather than forced.
+
+### Remaining
+
+1. Verify the resulting documentation commit and read back all five files.
+2. Prepare a separate local-agent assignment for the bounded RP-11 test-only proof, naming the exact worker head and resource snapshot before execution.
+3. Review proof evidence before considering implementation or a foundation-boundary decision.
